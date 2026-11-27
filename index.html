@@ -21,7 +21,8 @@ html,body{margin:0;height:100%;font-family:Cabin,system-ui,-apple-system,"Segoe 
 .title{margin:4px 0 0;font-weight:700;letter-spacing:-.02em;line-height:.9;font-size:30px;white-space:nowrap}
 .title .r{color:#b64633}
 .tag{display:none;font-weight:400;margin-top:1.2vh;font-size:14px}
-.logo{display:none;position:absolute;right:1.6vw;top:2.4vh;width:clamp(110px,15vw,320px);height:auto;pointer-events:none}
+.logomark{display:none;position:absolute;left:50%;top:10px;transform:translateX(-50%);width:46px;height:auto;pointer-events:none}
+.logo{mix-blend-mode:multiply;display:none;position:absolute;right:1.6vw;top:2.4vh;width:clamp(110px,15vw,320px);height:auto;pointer-events:none}
 .sub{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;opacity:.6;pointer-events:none}
 .rand{position:absolute;right:14px;bottom:12px;font-size:12px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer}
 .pad{background:var(--card);border-left:1px solid var(--line);padding:16px 20px 20px;display:flex;flex-direction:column;gap:11px;overflow:auto;min-height:0}
@@ -79,10 +80,14 @@ input.txt:focus{outline:none;border-color:var(--ink)}
 .app[data-mode="phone"] .pad{border-left:none}
 .app[data-mode="phone"] #pad{max-height:none}
 .app[data-mode="phone"] .title{font-size:26px}
-.app[data-mode="phone"] .hero{top:78px}
-.app[data-mode="phone"] .sub{font-size:12px;bottom:28px}
-.app[data-mode="phone"] .logo{display:block;left:50%;right:auto;top:8px;bottom:auto;transform:translateX(-50%);width:104px}
-.app[data-mode="phone"] .credit{left:0;right:0;text-align:center;bottom:7px;font-size:8px;opacity:.45}
+.app[data-mode="phone"] .hero{top:68px}
+.app[data-mode="phone"] .tag{display:block;font-size:13px;margin-top:6px;opacity:.75}
+.app[data-mode="phone"] .sub{display:none}
+.app[data-mode="phone"] .admbtn{top:auto;bottom:2px;left:4px}
+.app[data-mode="phone"] .stat{top:auto;bottom:30px;left:12px}
+.app[data-mode="phone"] .logo{display:none}
+.app[data-mode="phone"] .logomark{display:block}
+.app[data-mode="phone"] .credit{left:auto;right:10px;text-align:right;bottom:8px;font-size:8px;opacity:.45}
 .app[data-mode="tv"]{grid-template-columns:1fr}
 .app[data-mode="tv"] .pad{display:none}
 .app[data-mode="tv"] .hero{top:2.6vh}
@@ -123,6 +128,7 @@ input.txt:focus{outline:none;border-color:var(--ink)}
       <div class="tag">Different faces. One creative space.</div>
     </div>
     <img class="logo" src="logo.png" alt="Visual Communication and Motion Design">
+    <img class="logomark" src="logo-mark.svg" alt="VCMD">
     <canvas id="wall"></canvas>
     <div class="sub" id="sub">Scan. Create. Join the crowd.</div>
     <div class="qr" id="qrBox"><canvas id="qrCv"></canvas><b>SCAN TO JOIN</b></div>
@@ -565,10 +571,10 @@ const easeIO = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
 function noGo(){
   const wr = wall.getBoundingClientRect(), out = []; if (!wr.width) return out;
   const add = r => { if (r.width > 4 && r.height > 4) out.push([(r.left - wr.left) / wr.width, (r.top - wr.top) / wr.height, (r.right - wr.left) / wr.width, (r.bottom - wr.top) / wr.height]); };
-  document.querySelectorAll('.hero, #sub, .credit').forEach(el => { if (getComputedStyle(el).display === 'none') return;
+  document.querySelectorAll(app.dataset.mode === 'phone' ? '.hero, .credit, #stat, #admBtn' : '.hero, #sub, .credit').forEach(el => { if (getComputedStyle(el).display === 'none') return;
     const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
     while ((n = tw.nextNode())){ if (!n.nodeValue.trim()) continue; const g = document.createRange(); g.selectNodeContents(n); add(g.getBoundingClientRect()); } });
-  const lg = document.querySelector('.logo'); if (lg && getComputedStyle(lg).display !== 'none') add(lg.getBoundingClientRect());
+  document.querySelectorAll('.logo, .logomark').forEach(lg => { if (getComputedStyle(lg).display !== 'none') add(lg.getBoundingClientRect()); });
   return out;
 }
 function pickHome(){
