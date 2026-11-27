@@ -7,25 +7,25 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=3"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cabin:wght@700&family=Inter:wght@500;900&family=Oswald:wght@600&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;700&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:'Cabin';src:url('Cabin-Bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:swap}
 :root{--ink:#1d1d1b;--bg:#f1efe6;--card:#fff;--accent:#ff5a4d;--line:#d9d5c6}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);overflow:hidden}
+html,body{margin:0;height:100%;font-family:Cabin,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);overflow:hidden}
 .app{display:grid;grid-template-columns:1fr 440px;height:100vh;height:100dvh}
 .wallwrap{position:relative;min-width:0;min-height:0;background:#f1efe6}
 #wall{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hero{position:absolute;left:0;right:0;top:12px;text-align:center;pointer-events:none;color:var(--ink);font-family:Inter,"Helvetica Neue",Arial,sans-serif}
-.kicker{font-weight:500;text-transform:uppercase;letter-spacing:.03em;font-size:12px}
-.title{margin:4px 0 0;font-weight:900;letter-spacing:-.035em;line-height:.9;font-size:30px;white-space:nowrap}
+.hero{position:absolute;left:0;right:0;top:12px;text-align:center;pointer-events:none;color:var(--ink);font-family:Cabin,system-ui,sans-serif}
+.kicker{font-weight:700;text-transform:uppercase;letter-spacing:.03em;font-size:12px}
+.title{margin:4px 0 0;font-weight:700;letter-spacing:-.02em;line-height:.9;font-size:30px;white-space:nowrap}
 .title .r{color:#b64633}
-.tag{display:none;font-weight:500;margin-top:1.2vh;font-size:14px}
+.tag{display:none;font-weight:400;margin-top:1.2vh;font-size:14px}
 .logo{display:none;position:absolute;right:1.6vw;top:2.4vh;width:clamp(110px,15vw,320px);height:auto;pointer-events:none}
 .sub{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;opacity:.6;pointer-events:none}
 .rand{position:absolute;right:14px;bottom:12px;font-size:12px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer}
 .pad{background:var(--card);border-left:1px solid var(--line);padding:16px 20px 20px;display:flex;flex-direction:column;gap:11px;overflow:auto;min-height:0}
-.pad h2{margin:0;font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-weight:900;font-size:26px;letter-spacing:-.03em}
+.pad h2{margin:0;font-family:Cabin,system-ui,sans-serif;font-weight:700;font-size:26px;letter-spacing:-.02em}
 .pad h2 .r{color:#b64633}
 .hint{margin:0;font-size:12.5px;opacity:.65}
 .canvaswrap{position:sticky;top:0;z-index:5;border:2px dashed var(--line);border-radius:18px;background:#f7f5ee;padding:6px}
@@ -56,7 +56,7 @@ input.txt:focus{outline:none;border-color:var(--ink)}
 .camview{position:relative;width:100%;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:#111}
 .camview video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 .oval{position:absolute;left:19%;right:19%;top:9%;bottom:9%;border:3px dashed rgba(255,255,255,.85);border-radius:50%;pointer-events:none}
-.count{position:absolute;inset:0;display:grid;place-items:center;font-family:Oswald,Impact,sans-serif;font-size:140px;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.5);pointer-events:none}
+.count{position:absolute;inset:0;display:grid;place-items:center;font-family:Cabin,system-ui,sans-serif;font-weight:700;font-size:140px;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.5);pointer-events:none}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
 .flash.on{opacity:.9;transition:none}
 .placemsg{display:none;background:#fff4d6;border:1.5px solid #f0d58a;border-radius:12px;padding:9px 12px;font-size:14px;font-weight:600}
@@ -84,24 +84,24 @@ input.txt:focus{outline:none;border-color:var(--ink)}
 .app[data-mode="tv"]{grid-template-columns:1fr}
 .app[data-mode="tv"] .pad{display:none}
 .app[data-mode="tv"] .hero{top:2.6vh}
-.app[data-mode="tv"] .kicker{font-size:clamp(13px,1.5vw,30px)}
-.app[data-mode="tv"] .title{font-size:clamp(46px,6.6vw,140px);margin-top:.6vh}
+.app[data-mode="tv"] .kicker{font-size:clamp(14px,1.8vw,36px)}
+.app[data-mode="tv"] .title{font-size:clamp(60px,9.2vw,200px);margin-top:.6vh}
 .app[data-mode="tv"] .title span{display:block}
 .app[data-mode="tv"] .tag,.app[data-mode="split"] .tag{display:block}
-.app[data-mode="tv"] .tag{font-size:clamp(14px,1.8vw,36px);margin-top:1.8vh}
+.app[data-mode="tv"] .tag{font-size:clamp(16px,2.2vw,44px);margin-top:1.8vh}
 .app[data-mode="tv"] .logo,.app[data-mode="split"] .logo{display:block}
 .app[data-mode="split"] .logo{width:clamp(90px,11vw,200px)}
 .app[data-mode="tv"] .sub{font-size:clamp(15px,1.6vw,32px);bottom:1.6vh;opacity:.8;font-weight:500}
 .qr{position:absolute;left:1.4vw;bottom:2vh;background:#fff;border:2.5px solid var(--ink);border-radius:18px;padding:10px 10px 8px;text-align:center;display:none;box-shadow:0 5px 0 var(--ink)}
 .qr canvas{display:block;width:clamp(110px,12vw,230px);height:auto}
-.qr b{display:block;font-family:Oswald,Impact,sans-serif;font-weight:600;font-size:clamp(13px,1.2vw,22px);letter-spacing:1px;margin-top:6px}
+.qr b{display:block;font-family:Cabin,system-ui,sans-serif;font-weight:700;font-size:clamp(13px,1.2vw,22px);letter-spacing:1px;margin-top:6px}
 .app[data-mode="tv"] .qr{display:block}
 .admbtn{position:absolute;left:10px;top:8px;border:none;background:transparent;font-size:12px;opacity:.35;cursor:pointer;padding:6px 8px;display:none}
 .admbtn:hover{opacity:.9}
 .stat{position:absolute;left:10px;top:34px;font-size:11px;opacity:.55;pointer-events:none}
 .admin{position:absolute;left:10px;top:30px;z-index:20;width:290px;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:14px;display:none;flex-direction:column;gap:9px;box-shadow:0 5px 0 var(--ink);max-height:90%;overflow:auto}
 .admin.on{display:flex}
-.admin h3{margin:0;font-family:Oswald,Impact,sans-serif;font-size:18px;letter-spacing:1px}
+.admin h3{margin:0;font-family:Cabin,system-ui,sans-serif;font-weight:700;font-size:18px;letter-spacing:1px}
 .admin .btn{padding:8px 10px;font-size:13px}
 .admin .danger{background:#c0392b;color:#fff;border-color:#c0392b;font-weight:700}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:99px;font-size:15px;font-weight:600;opacity:0;transition:.3s;z-index:60;pointer-events:none;white-space:nowrap}
@@ -617,7 +617,8 @@ document.getElementById('rand').onclick = () => {
 };
 
 /* ---------- text on the wall ---------- */
-const FONT = '"Patrick Hand","Comic Sans MS",cursive';
+const FONT = 'Cabin,system-ui,sans-serif';
+try { document.fonts.load('400 16px Cabin'); document.fonts.load('700 16px Cabin'); } catch (e) {}
 function wrap(ctx, text, maxW){
   const words = text.split(/\s+/), lines = []; let line = '';
   for (const w of words){
@@ -629,7 +630,7 @@ function wrap(ctx, text, maxW){
 function drawName(o){
   if (!o.s.name) return;
   const fs = Math.max(13, o.sz * 0.1);
-  wc.font = fs + 'px ' + FONT; wc.textAlign = 'center'; wc.textBaseline = 'middle';
+  wc.font = '700 ' + fs + 'px ' + FONT; wc.textAlign = 'center'; wc.textBaseline = 'middle';
   const y = o.y + o.sz * 0.37 + fs * 0.7;
   wc.lineWidth = 5; wc.strokeStyle = 'rgba(250,248,240,.95)'; wc.lineJoin = 'round';
   wc.strokeText(o.s.name, o.x, y); wc.fillStyle = '#1d1d1b'; wc.fillText(o.s.name, o.x, y);
@@ -637,7 +638,7 @@ function drawName(o){
 function drawBubble(o, alpha){
   if (!o.s.say || alpha <= 0.01) return;
   const fs = Math.max(14, Math.min(30, o.sz * 0.1)), lh = fs * 1.15;
-  wc.font = fs + 'px ' + FONT;
+  wc.font = '400 ' + fs + 'px ' + FONT;
   const lines = wrap(wc, o.s.say, Math.max(110, o.sz * 0.9));
   let tw = 0; lines.forEach(l => tw = Math.max(tw, wc.measureText(l).width));
   const th = lines.length * lh;
