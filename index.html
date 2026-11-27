@@ -80,7 +80,9 @@ input.txt:focus{outline:none;border-color:var(--ink)}
 .app[data-mode="phone"] #pad{max-height:none}
 .app[data-mode="phone"] .title{font-size:26px}
 .app[data-mode="phone"] .hero{top:54px}
-.app[data-mode="phone"] .sub{font-size:12px}
+.app[data-mode="phone"] .sub{font-size:12px;bottom:74px}
+.app[data-mode="phone"] .logo{display:block;left:50%;right:auto;top:auto;bottom:26px;transform:translateX(-50%);width:100px}
+.app[data-mode="phone"] .credit{left:0;right:0;text-align:center;bottom:7px}
 .app[data-mode="tv"]{grid-template-columns:1fr}
 .app[data-mode="tv"] .pad{display:none}
 .app[data-mode="tv"] .hero{top:2.6vh}
@@ -563,7 +565,7 @@ const easeIO = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
 function noGo(){
   const wr = wall.getBoundingClientRect(), out = []; if (!wr.width) return out;
   const add = r => { if (r.width > 4 && r.height > 4) out.push([(r.left - wr.left) / wr.width, (r.top - wr.top) / wr.height, (r.right - wr.left) / wr.width, (r.bottom - wr.top) / wr.height]); };
-  document.querySelectorAll('.hero, #sub').forEach(el => { if (getComputedStyle(el).display === 'none') return;
+  document.querySelectorAll('.hero, #sub, .credit').forEach(el => { if (getComputedStyle(el).display === 'none') return;
     const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
     while ((n = tw.nextNode())){ if (!n.nodeValue.trim()) continue; const g = document.createRange(); g.selectNodeContents(n); add(g.getBoundingClientRect()); } });
   const lg = document.querySelector('.logo'); if (lg && getComputedStyle(lg).display !== 'none') add(lg.getBoundingClientRect());
@@ -581,6 +583,12 @@ function pickHome(){
     if (md > bd){ bd = md; best = [hx, hy]; }
   }
   return best || [0.5, 0.62];
+}
+/* faces placed while the wall was hidden (phone, Draw tab) can sit on the text: move them off once it shows */
+function rehome(){
+  const zones = noGo(); if (!zones.length) return;
+  const px = baseTarget() * 0.62 / W, py = baseTarget() * 0.8 / H;
+  sprites.forEach(s => { if (zones.some(z => s.hx > z[0] - px && s.hx < z[2] + px && s.hy > z[1] - py && s.hy < z[3] + py)){ const h = pickHome(); s.hx = h[0]; s.hy = h[1]; } });
 }
 function addSprite(img, pop, delay, name, say, id){
   if (isBad(name)) name = 'Guest';
@@ -739,7 +747,7 @@ function setView(v){
   app.dataset.view = v;
   document.getElementById('tDraw').classList.toggle('on', v === 'draw');
   document.getElementById('tWall').classList.toggle('on', v === 'wall');
-  requestAnimationFrame(fit);
+  requestAnimationFrame(() => { fit(); rehome(); });
 }
 /* ---------- Peeps picker ---------- */
 function thumbCanvas(kind, name){
@@ -896,7 +904,7 @@ function applyMode(){
   app.dataset.mode = modeOverride || autoMode();
   if (app.dataset.mode === 'split') app.dataset.view = 'draw';
   document.querySelectorAll('#admin [data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === app.dataset.mode));
-  requestAnimationFrame(fit);
+  requestAnimationFrame(() => { fit(); if (typeof rehome === 'function') rehome(); });
 }
 addEventListener('resize', () => { if (!modeOverride) applyMode(); });
 applyMode();
