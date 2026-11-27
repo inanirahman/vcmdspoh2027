@@ -3,23 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VCMD SPOH 2027</title>
+<title>Face the Crowd · SP Open House 2027</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cabin:wght@700&family=Oswald:wght@600&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cabin:wght@700&family=Inter:wght@500;900&family=Oswald:wght@600&family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'Cabin';src:url('Cabin-Bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:swap}
 :root{--ink:#1d1d1b;--bg:#f1efe6;--card:#fff;--accent:#ff5a4d;--line:#d9d5c6}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);overflow:hidden}
 .app{display:grid;grid-template-columns:1fr 440px;height:100vh;height:100dvh}
 .wallwrap{position:relative;min-width:0;min-height:0;background:#f1efe6}
 #wall{position:absolute;inset:0;width:100%;height:100%;display:block}
-.title{position:absolute;top:18px;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;font-family:Cabin,system-ui,sans-serif;font-weight:700;font-size:34px;letter-spacing:1px;pointer-events:none}
+.hero{position:absolute;left:0;right:0;top:12px;text-align:center;pointer-events:none;color:var(--ink);font-family:Inter,"Helvetica Neue",Arial,sans-serif}
+.kicker{font-weight:500;text-transform:uppercase;letter-spacing:.03em;font-size:12px}
+.title{margin:4px 0 0;font-weight:900;letter-spacing:-.035em;line-height:.9;font-size:30px;white-space:nowrap}
+.title .r{color:#b64633}
+.tag{display:none;font-weight:500;margin-top:1.2vh;font-size:14px}
+.logo{display:none;position:absolute;right:1.6vw;top:2.4vh;width:clamp(110px,15vw,320px);height:auto;pointer-events:none}
 .sub{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;opacity:.6;pointer-events:none}
 .rand{position:absolute;right:14px;bottom:12px;font-size:12px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer}
 .pad{background:var(--card);border-left:1px solid var(--line);padding:16px 20px 20px;display:flex;flex-direction:column;gap:11px;overflow:auto;min-height:0}
-.pad h2{margin:0;font-family:Cabin,system-ui,sans-serif;font-weight:700;font-size:26px;letter-spacing:.5px}
+.pad h2{margin:0;font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-weight:900;font-size:26px;letter-spacing:-.03em}
+.pad h2 .r{color:#b64633}
 .hint{margin:0;font-size:12.5px;opacity:.65}
 .canvaswrap{position:sticky;top:0;z-index:5;border:2px dashed var(--line);border-radius:18px;background:#f7f5ee;padding:6px}
 #pad{display:block;width:100%;max-height:40vh;margin:0 auto;aspect-ratio:1/1;touch-action:none;cursor:crosshair}
@@ -71,20 +78,28 @@ input.txt:focus{outline:none;border-color:var(--ink)}
 .app[data-mode="phone"][data-view="wall"] .pad{display:none}
 .app[data-mode="phone"] .pad{border-left:none}
 .app[data-mode="phone"] #pad{max-height:none}
-.app[data-mode="phone"] .title{font-size:24px;top:12px}
+.app[data-mode="phone"] .title{font-size:26px}
+.app[data-mode="phone"] .hero{top:54px}
 .app[data-mode="phone"] .sub{font-size:12px}
 .app[data-mode="tv"]{grid-template-columns:1fr}
 .app[data-mode="tv"] .pad{display:none}
-.app[data-mode="tv"] .title{font-size:clamp(34px,4.2vw,80px);top:2.2vh}
-.app[data-mode="tv"] .sub{font-size:clamp(14px,1.45vw,28px);bottom:1.6vh}
+.app[data-mode="tv"] .hero{top:2.6vh}
+.app[data-mode="tv"] .kicker{font-size:clamp(13px,1.5vw,30px)}
+.app[data-mode="tv"] .title{font-size:clamp(46px,6.6vw,140px);margin-top:.6vh}
+.app[data-mode="tv"] .title span{display:block}
+.app[data-mode="tv"] .tag,.app[data-mode="split"] .tag{display:block}
+.app[data-mode="tv"] .tag{font-size:clamp(14px,1.8vw,36px);margin-top:1.8vh}
+.app[data-mode="tv"] .logo,.app[data-mode="split"] .logo{display:block}
+.app[data-mode="split"] .logo{width:clamp(90px,11vw,200px)}
+.app[data-mode="tv"] .sub{font-size:clamp(15px,1.6vw,32px);bottom:1.6vh;opacity:.8;font-weight:500}
 .qr{position:absolute;left:1.4vw;bottom:2vh;background:#fff;border:2.5px solid var(--ink);border-radius:18px;padding:10px 10px 8px;text-align:center;display:none;box-shadow:0 5px 0 var(--ink)}
 .qr canvas{display:block;width:clamp(110px,12vw,230px);height:auto}
 .qr b{display:block;font-family:Oswald,Impact,sans-serif;font-weight:600;font-size:clamp(13px,1.2vw,22px);letter-spacing:1px;margin-top:6px}
 .app[data-mode="tv"] .qr{display:block}
-.admbtn{position:absolute;right:10px;top:8px;border:none;background:transparent;font-size:12px;opacity:.35;cursor:pointer;padding:6px 8px;display:none}
+.admbtn{position:absolute;left:10px;top:8px;border:none;background:transparent;font-size:12px;opacity:.35;cursor:pointer;padding:6px 8px;display:none}
 .admbtn:hover{opacity:.9}
-.stat{position:absolute;right:10px;top:34px;font-size:11px;opacity:.55;pointer-events:none}
-.admin{position:absolute;right:10px;top:30px;z-index:20;width:290px;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:14px;display:none;flex-direction:column;gap:9px;box-shadow:0 5px 0 var(--ink);max-height:90%;overflow:auto}
+.stat{position:absolute;left:10px;top:34px;font-size:11px;opacity:.55;pointer-events:none}
+.admin{position:absolute;left:10px;top:30px;z-index:20;width:290px;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:14px;display:none;flex-direction:column;gap:9px;box-shadow:0 5px 0 var(--ink);max-height:90%;overflow:auto}
 .admin.on{display:flex}
 .admin h3{margin:0;font-family:Oswald,Impact,sans-serif;font-size:18px;letter-spacing:1px}
 .admin .btn{padding:8px 10px;font-size:13px}
@@ -100,9 +115,14 @@ input.txt:focus{outline:none;border-color:var(--ink)}
 <div class="app" id="app" data-view="draw" data-mode="tv">
   <div class="tabs"><button id="tDraw" class="on">Draw</button><button id="tWall">Wall</button></div>
   <div class="wallwrap">
+    <div class="hero">
+      <div class="kicker">SP Open House 2027</div>
+      <div class="title"><span>FACE THE</span> <span class="r">CROWD.</span></div>
+      <div class="tag">Different faces. One creative space.</div>
+    </div>
+    <img class="logo" src="logo.png" alt="Visual Communication and Motion Design">
     <canvas id="wall"></canvas>
-    <div class="title">VCMD SPOH 2027</div>
-    <div class="sub" id="sub">Scan the QR code, make your character, say hi!</div>
+    <div class="sub" id="sub">Scan. Create. Join the crowd.</div>
     <div class="qr" id="qrBox"><canvas id="qrCv"></canvas><b>SCAN TO JOIN</b></div>
     <span class="stat" id="stat"></span>
     <button class="admbtn" id="admBtn">Admin</button>
@@ -128,13 +148,14 @@ input.txt:focus{outline:none;border-color:var(--ink)}
     <div class="credit">Characters: Open Peeps by Pablo Stanley</div>
   </div>
   <div class="pad">
-    <h2>VCMD SPOH 2027</h2>
+    <h2>FACE THE <span class="r">CROWD.</span></h2>
     <div class="canvaswrap"><canvas id="pad"></canvas></div>
     <div class="pk" id="pk">
       <div class="row"><span class="lbl">Hair</span></div><div class="strip" id="stHead"></div>
       <div class="row"><span class="lbl">Face</span></div><div class="strip" id="stFace"></div>
       <div class="row"><span class="lbl">Glasses</span></div><div class="strip" id="stAcc"></div>
       <div class="row"><span class="lbl">Beard</span></div><div class="strip" id="stFh"></div>
+      <div class="row"><span class="lbl">Extras</span><span id="exs" class="row"></span></div>
       <div class="row" id="hairRow"><span class="lbl">Hair colour</span><span id="hairs" class="row"></span></div>
       <div class="row" id="hijRow" style="display:none"><span class="lbl">Hijab colour</span><span id="hijs" class="row"></span></div>
       <div class="row"><button class="btn" id="surprise">🎲 Surprise me</button></div>
@@ -144,7 +165,7 @@ input.txt:focus{outline:none;border-color:var(--ink)}
     <div class="row"><span class="lbl">Pen colour</span><span id="pens" class="row"></span></div>
     <div class="row"><span class="lbl">Pen size</span><span id="sizes" class="row"></span><button class="btn" id="undo">Undo</button><button class="btn" id="clear">Clear</button></div>
     <div class="field"><label for="name">Your name</label><input class="txt" id="name" maxlength="18" placeholder="e.g. Nani" autocomplete="off"></div>
-    <div class="field"><label for="say">Say something (optional)</label><input class="txt" id="say" maxlength="60" placeholder="Your speech bubble…" autocomplete="off"></div>
+    <div class="field"><label for="say">Say something (optional)</label><input class="txt" id="say" maxlength="60" placeholder="Your speech bubble…" autocomplete="off"><div class="row" id="sugs" style="margin-top:8px"></div></div>
     <p class="err" id="err"></p>
     <button class="send" id="send">Send to the wall</button>
   </div>
@@ -160,6 +181,40 @@ const TONES = ['#f6d3b3','#e9b98d','#d29a6a','#b9774a','#8d5a3b','#6b4128'];
 const FILLS = TONES.concat(['#a7c957','#9db4f0','#f2a1a1','#f4d35e','#c4a5e8']);
 const PENS = ['#1d1d1b','#ffffff','#6b4128','#e4573d','#f2c230','#3b6fd8','#3f9e5c','#ef8fb5','#c4a5e8'];
 const SIZES = [3, 7, 14, 26];
+
+/* ---------- friendly words filter (names and speech bubbles) ---------- */
+const BAD_SUB = ['fuck','bitch','cunt','asshole','bastard','whore','nigger','nigga','faggot','cocksucker','motherfucker','pussy','dickhead','wanker','bollock','pukimak','kanina','chibai','cheebai','lanjiao','lanjiau','bangsat','celaka','jackass','dumbass','arsehole','bullshit','horseshit','makkau','makau','kannina','kaninabu','kanasai','kanasi','knnccb','knnbccb','nabei','nabeh','pundek','sundal','keparat','haramjadah','pantat','pepek','lancau','lancao','jibai','jibye','cibai','cheebye','chibye','diulei','diunei','diu lei','tamade','nmsl','wcnm','chaogeng','chaoahgua','pcb','kanjiu','lau jiao','laujiao','lanchiao','lanchiau','lanjiao','pukima','pokemak','pukimai'];
+const BAD_WORD = ['shit','shits','shitty','shitting','shithead','shitface','dipshit','twat','prick','pricks','slut','sluts','slutty','stupid','idiot','moron','dumb','retard','retarded','loser','ugly','suck','sucks','damn','crap','piss','pissed','wtf','stfu','knn','ccb','puki','sial','bodoh','anjing','babi','fag','tranny','chink','paki','spic','kike','coon','gook','wetback','sex','porn','dildo','penis','vagina','boob','boobs','tits','titty','cock','dick','cum','anal','blowjob','handjob','orgasm','horny','nude','nudes','rape','rapist','cb','tmd','cnm','dllm','dll','kns','nnb','cheebai','chibai','kys','nazi','hitler','jerk','ass','arse','hoe'];
+const BAD_PHRASE = ['kill yourself','kill urself','go die','shut up','mak kau hijau','mak kau','mak kau hijo','mak hijau','kan ni na','kan ni sai','kan na sai','chee bye','chee bai','chi bai','chi bye','lan jiao','lan jiau','lan chiao','pu ki mak','puki mak','na bei','na beh','ka na sai','chao ah gua','chao geng','chao cb','lao jiao','diu lei','diu nei','diu lei lou mou','dll m','ta ma de','ni ma si le','cao ni ma','si hai','si gina'];
+const collapse = t => t.replace(/(.)\1+/g, '$1');
+const BAD_NS = ['makkauhijau','makkau','pukimak','cheebai','chibai','cibai','lanjiao','lanjiau','kanina','kannina','nabei','pundek','sundal','keparat','haramjadah','knnccb','diulei','chaoahgua','kanasai','chaogeng'];
+const BAD_NSC = BAD_NS.map(collapse), BAD_SUBC = BAD_SUB.map(collapse), BAD_WORDC = new Set(BAD_WORD.map(collapse)), BAD_PHRASEC = BAD_PHRASE.map(collapse);
+function isBad(text){
+  if (!text) return false;
+  let t = text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[@4]/g, 'a').replace(/[03]/g, (m) => m === '0' ? 'o' : 'e').replace(/[1!|]/g, 'i').replace(/[$5]/g, 's').replace(/7/g, 't');
+  /* f*ck, sh*t, b**ch: a star stands for any one letter */
+  if (t.indexOf('*') >= 0){
+    const strong = BAD_SUB.concat(['shit','fuck','cunt','dick','cock','piss','slut','twat']);
+    for (const w0 of t.split(/[^a-z*]+/)){
+      if (w0.indexOf('*') < 0 || w0.length < 3) continue;
+      for (const b of strong) for (let k = 0; k + b.length <= w0.length; k++){
+        let ok = true; for (let q = 0; q < b.length; q++){ const c = w0[k+q]; if (c !== '*' && c !== b[q]){ ok = false; break; } }
+        if (ok && (w0.slice(k, k + b.length).indexOf('*') >= 0)) return true;
+      }
+    }
+  }
+  const raw = t.replace(/[^a-z]+/g, ' ').trim();
+  if (!raw) return false;
+  let toks = raw.split(' '), merged = [], run = '';
+  toks.forEach(w => { if (w.length === 1) run += w; else { if (run){ merged.push(run); run = ''; } merged.push(w); } });
+  if (run) merged.push(run);                                  /* "f u c k" -> "fuck" */
+  const ct = merged.map(collapse);
+  if (ct.some(w => BAD_WORDC.has(w) || BAD_SUBC.some(b => w.indexOf(b) >= 0))) return true;
+  const phrase = collapse(raw), nsp = collapse(raw.replace(/ /g, ''));
+  if (BAD_NSC.some(b => nsp.indexOf(b) >= 0)) return true;   /* spaced out: m a k k a u, che e bai */
+  return BAD_PHRASEC.some(p => phrase.indexOf(p) >= 0);
+}
 
 /* ---------- shared renderer ---------- */
 function drawStroke(ctx, s){
@@ -193,30 +248,232 @@ const INK = '#1d1d1b', PS = 0.37, PX = 200 - 473 * PS / 2, PY = 112;
 const PO = {face: [159, 186.5], acc: [47, 241], fh: [123, 338]};
 const PPC = {};
 function ppath(kind, name, i){ const k = kind + '|' + name + '|' + i; return PPC[k] || (PPC[k] = new Path2D(PEEPS[kind][name][2][i][0])); }
+
+/* hair area: on many styles the hair is only line art over a skin-coloured shape. We find the hair area from the black lines
+   (everything cut off from the face by the lines, except small ear shapes) so it can take the hair colour. */
+const HMASK = {}, HTINT = {};
+const HFACE = {"Bangs": {"poly": [[171, 228], [300, 210], [402, 194], [420, 275], [410, 362], [400, 400], [390, 422], [381, 442], [364, 462], [338, 482], [300, 498], [225, 502], [158, 506], [158, 485], [148, 450], [135, 420], [120, 392], [118, 348], [140, 294]], "ears": [[81, 344, 38]]}, "Bear": {"poly": [[165, 255], [260, 228], [370, 228], [430, 252], [446, 330], [442, 430], [402, 492], [330, 516], [250, 514], [185, 482], [150, 400], [150, 300]]}, "Medium Bangs 2": {"poly": [[119, 231], [238, 194], [400, 175], [425, 300], [425, 412], [375, 512], [288, 531], [188, 506], [144, 425], [119, 362]], "ears": [[88, 344, 35]]}, "Short 4": {"poly": [[156, 181], [288, 175], [406, 172], [462, 312], [425, 438], [338, 550], [250, 550], [169, 512], [125, 412], [119, 362], [156, 275]], "ears": [[81, 344, 32]]}, "Cornrows": {"poly": [[213, 102], [314, 80], [391, 137], [445, 253], [445, 377], [406, 485], [314, 539], [221, 524], [156, 500], [141, 423], [128, 361], [110, 318], [144, 241], [178, 161]], "ears": [[94, 338, 30]]}};
+const HPAD = 120;
+const HEXTRA = {
+  'Mohawk': {add: [[[250,20],[332,20],[306,134],[250,134]]]},
+  'Mohawk 2': {add: [[[110,39],[132,122],[193,78]], [[204,83],[252,7],[291,8],[291,78],[260,100],[216,89]], [[41,241],[62,235],[66,260],[49,261]], [[94,419],[104,417],[109,440],[102,458],[95,446]]]},
+  'No Hair 3': {add: [[[-18,311],[4,256],[66,231],[121,239],[141,300],[138,324],[104,311],[77,300],[49,328],[38,361],[10,356],[-12,344]]], cut: [[71,350,33]]},
+  'Medium Bangs 2': {add: [[[38,333],[104,344],[149,411],[171,478],[138,500],[82,489],[38,522],[-18,522],[-46,489],[-51,444],[-27,400],[4,356]]], cut: [[88,355,35]], cutPoly: [[[116,372],[126,404],[142,430],[160,456],[178,476],[190,495],[260,495],[260,372]]]},
+  'Cornrows': {cutPoly: [[[112,352],[212,352],[212,430],[112,430]]]},
+};
+function hairMask(name){
+  if (name in HMASK) return HMASK[name];
+  let res = null;
+  try {
+    const a = PEEPS.head[name], w = Math.ceil(a[0]) + HPAD * 2, h = Math.ceil(a[1]) + HPAD + 400;
+    const m = document.createElement('canvas'); m.width = w; m.height = h;
+    const mx = m.getContext('2d'), F = HFACE[name];
+    if (F){                                    /* styles with no hairline: mark the face skin by hand, the rest of the shape is hair */
+      mx.save(); mx.translate(HPAD, HPAD);
+      mx.fillStyle = '#fff'; mx.fill(ppath('head', name, 0), 'evenodd');
+      if (!F.full){
+        mx.globalCompositeOperation = 'destination-out'; mx.fillStyle = '#000';
+        if (F.poly){ mx.beginPath(); F.poly.forEach((q, i) => i ? mx.lineTo(q[0], q[1]) : mx.moveTo(q[0], q[1])); mx.closePath(); mx.fill(); }
+        if (F.ell){ mx.beginPath(); mx.ellipse(F.ell[0], F.ell[1], F.ell[2], F.ell[3], 0, 0, 7); mx.fill(); }
+        (F.ears || []).forEach(e => { mx.beginPath(); mx.arc(e[0], e[1], e[2], 0, 7); mx.fill(); });
+      }
+      mx.restore(); res = m;
+    } else {
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d', {willReadFrequently: true});
+      x.translate(HPAD, HPAD);
+      a[2].forEach(([d, col], i) => { x.fillStyle = col === 'k' ? '#000' : '#f00'; x.fill(ppath('head', name, i), 'evenodd'); });
+      const D = x.getImageData(0, 0, w, h).data, N = w * h;
+      const isW = i => D[i*4+3] > 40 && D[i*4] > 110;
+      let seed = -1;
+      for (const [sx, sy] of [[240,296],[230,260],[250,330],[210,300],[260,280]]){ const i = (sy + HPAD) * w + sx + HPAD; if (isW(i)){ seed = i; break; } }
+      if (seed >= 0){
+        const lab = new Int32Array(N), st = [];
+        const flood = (start, id) => { let n = 0, sy = 0, sx = 0, x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1; st.push(start); lab[start] = id;
+          while (st.length){ const i = st.pop(); n++; const px = i % w, py = (i - px) / w; sx += px; sy += py; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
+            if (px > 0 && !lab[i-1] && isW(i-1)){ lab[i-1] = id; st.push(i-1); }
+            if (px < w-1 && !lab[i+1] && isW(i+1)){ lab[i+1] = id; st.push(i+1); }
+            if (py > 0 && !lab[i-w] && isW(i-w)){ lab[i-w] = id; st.push(i-w); }
+            if (py < h-1 && !lab[i+w] && isW(i+w)){ lab[i+w] = id; st.push(i+w); } }
+          return {n, cx: sx / n - HPAD, cy: sy / n - HPAD, bw: x1 - x0 + 1, bh: y1 - y0 + 1}; };
+        flood(seed, 1);
+        const comps = {}; let id = 2;
+        for (let i = 0; i < N; i++) if (!lab[i] && isW(i)) comps[id] = flood(i, id++);
+        const hair = new Set();
+        for (const k in comps){ const q = comps[k]; const ear = q.n < 4200 && q.cy > 235 && Math.max(q.bw, q.bh) / Math.max(1, Math.min(q.bw, q.bh)) < 2.2; const thin = q.n < 3500 && q.n / Math.max(q.bw, q.bh) < 7; if (q.n > 150 && !ear && !thin) hair.add(+k); }
+        if (hair.size){
+          const out = mx.createImageData(w, h);
+          for (let i = 0; i < N; i++) if (hair.has(lab[i])){ const o = i * 4; out.data[o] = out.data[o+1] = out.data[o+2] = 255; out.data[o+3] = 255; }
+          mx.putImageData(out, 0, 0);
+          mx.globalCompositeOperation = 'lighter'; mx.drawImage(m, 1, 0); mx.drawImage(m, -1, 0); mx.drawImage(m, 0, 1); mx.drawImage(m, 0, -1);   /* grow 1px under the black lines */
+          mx.globalCompositeOperation = 'source-over'; res = m;
+        }
+      }
+    }
+    const E = HEXTRA[name];
+    if (E){
+      mx.save(); mx.translate(HPAD, HPAD); mx.globalCompositeOperation = 'source-over'; mx.fillStyle = '#fff';
+      (E.add || []).forEach(poly => { mx.beginPath(); poly.forEach((q, i) => i ? mx.lineTo(q[0], q[1]) : mx.moveTo(q[0], q[1])); mx.closePath(); mx.fill(); });
+      mx.globalCompositeOperation = 'destination-out'; mx.fillStyle = '#000';
+      (E.cut || []).forEach(e => { mx.beginPath(); mx.arc(e[0], e[1], e[2], 0, 7); mx.fill(); });
+      (E.cutPoly || []).forEach(poly => { mx.beginPath(); poly.forEach((q, i) => i ? mx.lineTo(q[0], q[1]) : mx.moveTo(q[0], q[1])); mx.closePath(); mx.fill(); });
+      mx.restore(); res = m;
+    }
+  } catch (e) { res = null; }
+  return HMASK[name] = res;
+}
+/* thick black hair/beard shapes: colour the inside, keep a black outline; thin black lines stay black */
+const KIN = {};
+const KCUT = {'Afro': [[[225,470],[300,525],[385,505],[432,440],[428,398],[392,398],[362,440],[300,478]]]};   /* jaw line: keep it black */
+delete PEEPS.head['Bear'];
+(function(){ const k = PEEPS.head['Hijab'][2][1], sp = k[0].split(/(?=M)/); k[0] = [sp[0], sp[5]].join(''); })();   /* hijab: no neck folds, no forehead band lines */
+(function(){ const o = {}; Object.keys(PEEPS.head).forEach(k => { o[k] = PEEPS.head[k]; if (k === 'Turban'){ o['Headscarf'] = PEEPS.head[k]; } }); PEEPS.head = o; })();   /* Headscarf = same cap, with a tied knot, tail and earring */
+const isTurban = n => n === 'Turban' || n === 'Headscarf';   /* Bear style removed */
+const FHOLE = {}, FP = 30;
+const FEXTRA = {'Monster': [[158, 80, 33, 35]]};   /* eyes whose outline is open */
+function faceHoles(name){   /* closed shapes inside a face (eyes, teeth, fangs) -> white */
+  if (name in FHOLE) return FHOLE[name];
+  let res = null;
+  try {
+    const a = PEEPS.face[name], w = Math.ceil(a[0]) + FP * 2, h = Math.ceil(a[1]) + FP * 2;
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', {willReadFrequently: true}); x.translate(FP, FP); x.fillStyle = '#000';
+    a[2].forEach(([d, col], i) => { if (col === 'k') x.fill(ppath('face', name, i), 'evenodd'); });
+    const D = x.getImageData(0, 0, w, h).data, N = w * h, solid = i => D[i*4+3] > 100, out = new Uint8Array(N), st = [];
+    for (let i = 0; i < N; i++){ const px = i % w, py = (i - px) / w; if ((px === 0 || py === 0 || px === w-1 || py === h-1) && !solid(i) && !out[i]){ out[i] = 1; st.push(i); } }
+    while (st.length){ const i = st.pop(), px = i % w;
+      if (px > 0 && !out[i-1] && !solid(i-1)){ out[i-1] = 1; st.push(i-1); }
+      if (px < w-1 && !out[i+1] && !solid(i+1)){ out[i+1] = 1; st.push(i+1); }
+      if (i >= w && !out[i-w] && !solid(i-w)){ out[i-w] = 1; st.push(i-w); }
+      if (i < N-w && !out[i+w] && !solid(i+w)){ out[i+w] = 1; st.push(i+w); } }
+    const m = document.createElement('canvas'); m.width = w; m.height = h; const mx = m.getContext('2d'), img = mx.createImageData(w, h); let any = false;
+    for (let i = 0; i < N; i++) if (!out[i] && !solid(i)){ const o = i * 4; img.data[o] = img.data[o+1] = img.data[o+2] = 255; img.data[o+3] = 255; any = true; }
+    if (any){ mx.putImageData(img, 0, 0); mx.globalCompositeOperation = 'lighter'; mx.drawImage(m, 1, 0); mx.drawImage(m, -1, 0); mx.drawImage(m, 0, 1); mx.drawImage(m, 0, -1);
+      mx.globalCompositeOperation = 'source-in'; mx.fillStyle = '#fff'; mx.fillRect(0, 0, w, h); res = m; }
+  } catch (e) { res = null; }
+  return FHOLE[name] = res;
+}
+const KNONE = {'Cornrows': 1};   /* keep all the black lines black */
+const RIBBON = {'Bun': '#8d8d8d', 'Bun 2': '#8d8d8d'};   /* the bow/headband is a grey ribbon, not hair */
+function kInner(kind, name){
+  if (kind === 'head' && KNONE[name]) return null;
+  const key = kind + '|' + name; if (key in KIN) return KIN[key];
+  let res = null;
+  try {
+    const a = PEEPS[kind][name], w = Math.ceil(a[0]) + HPAD * 2, h = Math.ceil(a[1]) + HPAD + 400;
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', {willReadFrequently: true}); x.translate(HPAD, HPAD); x.fillStyle = '#000';
+    a[2].forEach(([d, col], i) => { x.globalCompositeOperation = col === 'k' ? 'source-over' : 'destination-out'; x.fill(ppath(kind, name, i), 'evenodd'); });
+    const D = x.getImageData(0, 0, w, h).data, N = w * h, dist = new Float32Array(N);
+    for (let i = 0; i < N; i++) dist[i] = D[i*4+3] > 127 ? 1e6 : 0;
+    for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++){ const i = y*w+xx; let v = dist[i]; if (!v) continue;
+      if (xx > 0) v = Math.min(v, dist[i-1] + 1);
+      if (y > 0){ v = Math.min(v, dist[i-w] + 1); if (xx > 0) v = Math.min(v, dist[i-w-1] + 1.414); if (xx < w-1) v = Math.min(v, dist[i-w+1] + 1.414); }
+      dist[i] = v; }
+    for (let y = h - 1; y >= 0; y--) for (let xx = w - 1; xx >= 0; xx--){ const i = y*w+xx; let v = dist[i]; if (!v) continue;
+      if (xx < w-1) v = Math.min(v, dist[i+1] + 1);
+      if (y < h-1){ v = Math.min(v, dist[i+w] + 1); if (xx < w-1) v = Math.min(v, dist[i+w+1] + 1.414); if (xx > 0) v = Math.min(v, dist[i+w-1] + 1.414); }
+      dist[i] = v; }
+    const m = document.createElement('canvas'); m.width = w; m.height = h;
+    const mx = m.getContext('2d'), out = mx.createImageData(w, h); let any = false;
+    for (let i = 0; i < N; i++) if (dist[i] >= 11){ const o = i * 4; out.data[o] = out.data[o+1] = out.data[o+2] = 255; out.data[o+3] = 255; any = true; }
+    if (any && kind === 'head'){   /* drop thin jaw/chin lines: they must stay black */
+      const seen = new Uint8Array(N);
+      for (let i0 = 0; i0 < N; i0++){ if (seen[i0] || !out.data[i0*4+3]) continue;
+        const st = [i0], cells = []; seen[i0] = 1; let sy = 0, x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
+        while (st.length){ const j = st.pop(); cells.push(j); const px = j % w, py = (j - px) / w; sy += py; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
+          for (const k of [j-1, j+1, j-w, j+w]) if (k >= 0 && k < N && !seen[k] && out.data[k*4+3]){ seen[k] = 1; st.push(k); } }
+        const n = cells.length, bw = x1 - x0 + 1, bh = y1 - y0 + 1, cy = sy / n - HPAD, asp = Math.max(bw, bh) / Math.max(1, Math.min(bw, bh));
+        if (n < 1100 && cy > 300 && (asp > 3 || n / (bw * bh) < 0.3)) cells.forEach(j => { out.data[j*4+3] = 0; });
+      }
+    }
+    if (any){ mx.putImageData(out, 0, 0); res = m;
+      const C = kind === 'head' && KCUT[name];
+      if (C){ mx.save(); mx.translate(HPAD, HPAD); mx.globalCompositeOperation = 'destination-out'; mx.fillStyle = '#000';
+        C.forEach(P => { mx.beginPath(); P.forEach((q, i) => i ? mx.lineTo(q[0], q[1]) : mx.moveTo(q[0], q[1])); mx.closePath(); mx.fill(); }); mx.restore(); }
+    }
+  } catch (e) { res = null; }
+  return KIN[key] = res;
+}
+function tintOf(cache, key, m, color){
+  const k = key + '|' + color; if (cache[k]) return cache[k];
+  const t = document.createElement('canvas'); t.width = m.width; t.height = m.height;
+  const x = t.getContext('2d'); x.drawImage(m, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, t.width, t.height);
+  return cache[k] = t;
+}
+function hairTint(name, color){ const m = hairMask(name); return m ? tintOf(HTINT, 'h|' + name, m, color) : null; }
+const KTINT = {};
+function kTint(kind, name, color){ const m = kInner(kind, name); return m ? tintOf(KTINT, kind + '|' + name, m, color) : null; }
 function drawAtom(ctx, kind, name, ox, oy, o){
   const a = PEEPS[kind][name]; if (!a) return;
+  const hat = kind === 'head' && name.indexOf('hat-') === 0;
   ctx.save(); ctx.translate(ox, oy); ctx.lineJoin = 'round';
+  if (kind === 'face'){ const hm = faceHoles(name); if (hm) ctx.drawImage(hm, -FP, -FP);
+    (FEXTRA[name] || []).forEach(e => { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(e[0], e[1], e[2], e[3], 0, 0, 7); ctx.fill(); }); }
   a[2].forEach(([d, c], i) => {
     const p = ppath(kind, name, i);
-    if (c === 'w'){ ctx.fillStyle = o.fill; ctx.fill(p, 'evenodd'); }
-    else if (c === 'k'){
-      const hc = (kind === 'head' && name === 'Hijab') ? o.hijC : (kind === 'head' || kind === 'fh') ? o.hairC : null;
-      if (hc && hc !== INK && name === 'Hijab'){ ctx.lineWidth = 16; ctx.strokeStyle = INK; ctx.stroke(p); ctx.fillStyle = hc; ctx.fill(p, 'evenodd'); }
-      else if (hc && hc !== INK){
-        /* keep the black outline: fill ink, then colour only the inside of big shapes (thin outline lines stay black) */
-        ctx.fillStyle = INK; ctx.fill(p, 'evenodd');
-        ctx.save(); ctx.clip(p, 'evenodd'); ctx.fillStyle = hc; ctx.fillRect(-100, -100, a[0] + 200, a[1] + 200);
-        ctx.lineWidth = 24; ctx.strokeStyle = INK; ctx.stroke(p); ctx.restore();
+    if (c === 'w'){
+      ctx.fillStyle = kind === 'face' ? '#fff' : o.fill; ctx.fill(p, 'evenodd');
+      if (kind === 'head' && name !== 'Hijab'){
+        const tc = hat ? o.hatC : (RIBBON[name] || o.hairC);
+        if (tc){ const t = hairTint(name, tc); if (t) ctx.drawImage(t, -HPAD, -HPAD); }
       }
-      else { ctx.fillStyle = INK; ctx.fill(p, 'evenodd'); }
+    }
+    else if (c === 'k'){
+      const hc = (kind === 'head' && name === 'Hijab') ? o.hijC : (hat && name !== 'hat-beanie') ? o.hatC : (kind === 'head' || kind === 'fh') ? o.hairC : null;
+      if (hc && hc !== INK && name === 'Hijab'){ ctx.lineWidth = 16; ctx.strokeStyle = INK; ctx.stroke(p); ctx.fillStyle = hc; ctx.fill(p, 'evenodd'); }
+      else {
+        ctx.fillStyle = INK; ctx.fill(p, 'evenodd');
+        if (hc && hc !== INK){ const t = kTint(kind, name, hc); if (t) ctx.drawImage(t, -HPAD, -HPAD); }
+      }
     } else { ctx.fillStyle = c; ctx.fill(p, 'evenodd'); }
   });
   ctx.restore();
 }
+const EAR = [137, 462];
 function drawPeep(ctx, o){
   const s = o.peep;
+  if (isTurban(s.head) && o.hijC) o = Object.assign({}, o, {hairC: o.hijC});   /* turban takes the hijab colour */
   ctx.save(); ctx.translate(PX, PY); ctx.scale(PS, PS);
+  const scarf = s.head === 'Headscarf', fc = (o.hijC && o.hijC !== INK) ? INK : '#5c5c5a';
+  if (scarf){   /* tail of the headscarf, hangs behind the neck */
+    ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    const tail = new Path2D('M52,405 C14,462 22,528 74,590 C84,548 120,470 104,418 Z');
+    ctx.fillStyle = o.hijC || INK; ctx.fill(tail); ctx.lineWidth = 15; ctx.strokeStyle = INK; ctx.stroke(tail);
+    ctx.lineWidth = 5; ctx.strokeStyle = fc;
+    [['M60,440 C48,490 54,535 72,566'], ['M82,432 C80,480 76,520 74,556']].forEach(d => ctx.stroke(new Path2D(d[0])));
+    ctx.restore();
+  }
   drawAtom(ctx, 'head', s.head, 0, 0, o);
+  if (scarf){   /* knot */
+    ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    const knot = new Path2D(); knot.ellipse(66, 408, 40, 30, -0.5, 0, 7);
+    ctx.fillStyle = o.hijC || INK; ctx.fill(knot); ctx.lineWidth = 14; ctx.strokeStyle = INK; ctx.stroke(knot);
+    ctx.lineWidth = 5; ctx.strokeStyle = fc;
+    ctx.stroke(new Path2D('M44,416 C58,400 72,396 90,396')); ctx.stroke(new Path2D('M50,426 C64,412 80,408 96,406'));
+    ctx.restore();
+  }
+  if (scarf){ ctx.beginPath(); ctx.arc(EAR[0], EAR[1] + 12, 30, 0, 7); ctx.lineWidth = 11; ctx.strokeStyle = INK; ctx.stroke(); }   /* black earring */
+  if (s.head === 'Long Afro'){ ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fillRect(-156, 190, 26, 188); ctx.restore(); }   /* thick black stub on the cut edge */
+  ctx.restore(); ctx.save();
+  if (s.blush || s.freckles || s.mole){   /* drawn on their own layer, then kept only where the skin shows (never over hair or a hijab) */
+    const cv = ctx.canvas, T = ctx.getTransform(), tmp = document.createElement('canvas'); tmp.width = cv.width; tmp.height = cv.height;
+    const tx = tmp.getContext('2d'); tx.setTransform(T);
+    if (s.blush) [[191,246,11,7],[254,242,7,5.5]].forEach(p => {   /* soft round blush, no hard edge */
+      tx.save(); tx.translate(p[0], p[1]); tx.scale(1, p[3] / p[2]);
+      const g = tx.createRadialGradient(0, 0, 0, 0, 0, p[2]); g.addColorStop(0, 'rgba(255,90,115,.5)'); g.addColorStop(.6, 'rgba(255,90,115,.28)'); g.addColorStop(1, 'rgba(255,90,115,0)');
+      tx.fillStyle = g; tx.beginPath(); tx.arc(0, 0, p[2], 0, 7); tx.fill(); tx.restore(); });
+    if (s.freckles){ tx.fillStyle = 'rgba(120,64,34,.8)'; [[186,244],[192,241],[197,246],[191,249],[250,240],[255,238],[254,244]].forEach(p => { tx.beginPath(); tx.arc(p[0], p[1], 1.5, 0, 7); tx.fill(); }); }
+    if (s.mole){ tx.fillStyle = INK; tx.beginPath(); tx.arc(190, 262, 2.4, 0, 7); tx.fill(); }
+    try {
+      const w = cv.width, h = cv.height, src = ctx.getImageData(0, 0, w, h).data, ex = tx.getImageData(0, 0, w, h), d = ex.data;
+      const f = parseInt((o.fill || '#e0b48a').replace('#', ''), 16), fr = f >> 16, fg = (f >> 8) & 255, fb = f & 255;
+      for (let i = 0; i < d.length; i += 4){ if (d[i + 3] && (Math.abs(src[i] - fr) + Math.abs(src[i + 1] - fg) + Math.abs(src[i + 2] - fb) > 24)) d[i + 3] = 0; }
+      tx.setTransform(1, 0, 0, 1, 0, 0); tx.putImageData(ex, 0, 0);
+    } catch (e) {}
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(tmp, 0, 0); ctx.restore();
+  }
+  ctx.translate(PX, PY); ctx.scale(PS, PS);
   drawAtom(ctx, 'face', s.face, PO.face[0], PO.face[1], o);
   drawAtom(ctx, 'fh', s.fh, PO.fh[0], PO.fh[1], o);
   drawAtom(ctx, 'acc', s.acc, PO.acc[0], PO.acc[1], o);
@@ -228,11 +485,11 @@ function renderFace(ctx, o){ ctx.clearRect(0, 0, S, S); drawPeep(ctx, o); for (c
 const pad = document.getElementById('pad'), pctx = pad.getContext('2d');
 const pdpr = Math.min(window.devicePixelRatio || 1, 2);
 pad.width = S * pdpr; pad.height = S * pdpr;
-let sel = {head: 'Short 1', face: 'Smile', acc: '* None', fh: '* None'}, hijC = '#1d1d1b', hairC = '#1d1d1b';
+let sel = {head: 'Short 1', face: 'Smile', acc: '* None', fh: '* None', blush: false, freckles: false, mole: false}, hijC = '#1d1d1b', hairC = '#1d1d1b', hatC = '#8d8d8d';   /* hats are always grey */
 let tpl = 'peep', fill = FILLS[1], pen = PENS[0], size = SIZES[1], strokes = [], cur = null;
 function redraw(){
   pctx.setTransform(pdpr,0,0,pdpr,0,0);
-  renderFace(pctx, {tpl, fill, strokes, guide: true, peep: sel, hijC: sel.head === 'Hijab' ? hijC : null, hairC});
+  renderFace(pctx, {tpl, fill, strokes, guide: true, peep: sel, hijC: (sel.head === 'Hijab' || isTurban(sel.head)) ? hijC : null, hairC, hatC});
 }
 function pt(e){ const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) * S / r.width, (e.clientY - r.top) * S / r.height]; }
 pad.addEventListener('pointerdown', e => { e.preventDefault(); pad.setPointerCapture(e.pointerId); cur = {c: pen, w: size, p: [pt(e)]}; strokes.push(cur); redraw(); });
@@ -249,8 +506,8 @@ function swatches(el, list, get, set){
     el.appendChild(b);
   });
 }
-swatches(document.getElementById('fills'), FILLS, () => fill, c => fill = c);
 swatches(document.getElementById('pens'), PENS, () => pen, c => pen = c);
+swatches(document.getElementById('fills'), FILLS, () => fill, c => fill = c);
 (function(){
   const el = document.getElementById('sizes');
   SIZES.forEach(s => {
@@ -270,9 +527,11 @@ function shake(el){ el.classList.remove('shake'); void el.offsetWidth; el.classL
 function submit(){
   const name = nameEl.value.trim(), say = sayEl.value.trim();
   if (!name){ errEl.textContent = 'Please add your name.'; shake(nameEl); nameEl.focus(); return; }
+  if (isBad(name)){ errEl.textContent = 'Please use a friendly name.'; shake(nameEl); nameEl.focus(); return; }
+  if (isBad(say)){ errEl.textContent = 'Please keep your speech bubble friendly. Try other words.'; shake(sayEl); sayEl.focus(); return; }
   errEl.textContent = '';
   const c = document.createElement('canvas'); c.width = c.height = S;
-  renderFace(c.getContext('2d'), {tpl, fill, strokes, guide: false, seed: Date.now() % 97, peep: sel, hijC: sel.head === 'Hijab' ? hijC : null, hairC});
+  renderFace(c.getContext('2d'), {tpl, fill, strokes, guide: false, seed: Date.now() % 97, peep: sel, hijC: (sel.head === 'Hijab' || isTurban(sel.head)) ? hijC : null, hairC, hatC});
   strokes = []; redraw(); nameEl.value = ''; sayEl.value = '';
   setView('wall');
   sendFace(c, name, say);
@@ -312,6 +571,8 @@ function pickHome(){
   return best;
 }
 function addSprite(img, pop, delay, name, say, id){
+  if (isBad(name)) name = 'Guest';
+  if (isBad(say)) say = '';
   if (pop) sprites.forEach(s => { if (s.mode === 'pop') s.t0 = performance.now() - s.hold; });
   const h = pickHome();
   sprites.push({id: id || null, img, name: name || '', say: say || '', hx: h[0], hy: h[1], k: 0.85 + Math.random() * 0.35, f: 0.6 + Math.random() * 0.8, ph: Math.random() * 6.28,
@@ -322,7 +583,7 @@ function addSprite(img, pop, delay, name, say, id){
 function rnd(seed){ let s = seed >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
 function circle(cx, cy, rad, n = 14){ const a = []; for (let i = 0; i <= n; i++){ const t = i / n * 6.6; a.push([cx + Math.cos(t) * rad, cy + Math.sin(t) * rad]); } return a; }
 const HAIRS = ['#1d1d1b','#f0c85a','#c4452d','#3b6fd8','#3f9e5c','#ef8fb5'], HAIRNAMES = ['Black','Blonde','Red','Blue','Green','Pink'];
-const HIJABS = ['#1d1d1b','#7a8f7a','#c9a9c9','#e8d5b5','#4a6fa5','#c0504d','#f4d35e','#ffffff'];
+const HIJABS = ['#1d1d1b','#8d8d8d','#ff2d95','#14c8e8','#ff8a1f','#2fe05a'];   /* black, grey, hot pink, cyan, orange, hot green */
 function makeFace(i){
   const r = rnd(i * 7919 + 13), pick = a => a[Math.floor(r() * a.length)];
   const bad = /Monster|Cyclops|Rage|Very Angry|Angry|Fear|Eyes Closed/;
@@ -331,7 +592,7 @@ function makeFace(i){
   if (s.head !== 'Hijab' && r() < 0.3) s.fh = pick(Object.keys(PEEPS.fh).filter(n => n[0] !== '*'));
   const skin = r() < 0.88 ? pick(TONES) : pick(FILLS.slice(6));
   const c = document.createElement('canvas'); c.width = c.height = S;
-  renderFace(c.getContext('2d'), {tpl: 'peep', fill: skin, strokes: [], guide: false, peep: s, hijC: s.head === 'Hijab' ? pick(HIJABS) : null, hairC: r() < 0.55 ? INK : pick(HAIRS)});
+  renderFace(c.getContext('2d'), {tpl: 'peep', fill: skin, strokes: [], guide: false, peep: s, hijC: (s.head === 'Hijab' || isTurban(s.head)) ? pick(HIJABS) : null, hatC: '#8d8d8d', hairC: r() < 0.55 ? INK : pick(HAIRS)});
   return c;
 }
 const NAMES = ['Aisha','Wei Jie','Priya','Daniel','Siti','Mei Ling','Arjun','Nurul','Jun','Farah','Kai','Hana','Ravi','Sofia','Zul','Lin'];
@@ -486,8 +747,25 @@ function buildStrip(id, kind){
     el.appendChild(b);
   });
 }
+const SUGS = ['I am VCMDer','VCMD fire','Go VCMD!','I love VCMD','#boldauthenticdriven','I am BAD!'];
+(function sugChips(){
+  const el = document.getElementById('sugs'); if (!el) return;
+  SUGS.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'hc'; b.textContent = t; b.style.padding = '6px 12px';
+    b.onclick = () => { const i = document.getElementById('say'); i.value = t; i.dispatchEvent(new Event('input')); };
+    el.appendChild(b); });
+})();
+function exChips(){
+  const el = document.getElementById('exs'); el.innerHTML = '';
+  [['blush','Blusher'],['freckles','Freckles'],['mole','Mole']].forEach(([k, n]) => {
+    const b = document.createElement('button'); b.className = 'hc' + (sel[k] ? ' on' : ''); b.textContent = n; b.style.padding = '6px 12px';
+    b.onclick = () => { sel[k] = !sel[k]; exChips(); redraw(); };
+    el.appendChild(b);
+  });
+}
 function syncHij(){
-  const on = sel.head === 'Hijab';
+  exChips();
+  const hat = sel.head.indexOf('hat-') === 0, on = sel.head === 'Hijab' || isTurban(sel.head);
+  document.querySelector('#hijRow .lbl').textContent = hat ? 'Hat colour' : 'Hijab colour';
   document.getElementById('hijRow').style.display = on ? '' : 'none';
   document.getElementById('hairRow').style.display = on ? 'none' : '';
   (function hairChips(){
@@ -499,7 +777,7 @@ function syncHij(){
       el.appendChild(b);
     });
   })();
-  if (on) swatches(document.getElementById('hijs'), HIJABS, () => hijC, c => hijC = c);
+  if (on) swatches(document.getElementById('hijs'), HIJABS, () => hat ? hatC : hijC, c => { if (hat) hatC = c; else hijC = c; });
 }
 function buildPicker(){
   buildStrip('stHead', 'head'); buildStrip('stFace', 'face'); buildStrip('stAcc', 'acc'); buildStrip('stFh', 'fh'); syncHij();
@@ -507,9 +785,10 @@ function buildPicker(){
 document.getElementById('surprise').onclick = () => {
   const pick = a => a[Math.floor(Math.random() * a.length)], bad = /Monster|Cyclops|Rage|Very Angry|Angry|Fear/;
   sel = {head: pick(Object.keys(PEEPS.head)), face: pick(Object.keys(PEEPS.face).filter(n => !bad.test(n))),
-    acc: Math.random() < 0.4 ? pick(Object.keys(PEEPS.acc).filter(n => n[0] !== '*')) : '* None', fh: '* None'};
+    acc: Math.random() < 0.4 ? pick(Object.keys(PEEPS.acc).filter(n => n[0] !== '*')) : '* None', fh: '* None',
+    blush: Math.random() < 0.3, freckles: Math.random() < 0.25, mole: Math.random() < 0.15};
   if (sel.head !== 'Hijab' && Math.random() < 0.3) sel.fh = pick(Object.keys(PEEPS.fh).filter(n => n[0] !== '*'));
-  hairC = Math.random() < 0.5 ? INK : pick(HAIRS);
+  hairC = Math.random() < 0.5 ? INK : pick(HAIRS); hatC = '#8d8d8d';
   buildPicker(); redraw();
 };
 /* ---------- tiny QR code maker (byte mode, error level M, versions 1-10) ---------- */

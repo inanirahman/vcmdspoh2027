@@ -1,5 +1,5 @@
-/* Paste your Supabase project values here (Project Settings > API). The anon key is meant to be public. */
+/* Supabase project values. The publishable key is meant to be public; the database rules protect the wall. */
 window.SPOH_CONFIG = {
-  url: 'PASTE_YOUR_SUPABASE_URL',
-  key: 'PASTE_YOUR_SUPABASE_ANON_KEY'
+  url: 'https://nkiimqgudtihpmcapyun.supabase.co',
+  key: 'sb_publishable_pbexEfIpcXJSzJRvfg6jbw_uWaux_JM'
 };
