@@ -26,12 +26,12 @@ html,body{margin:0;height:100%;font-family:Cabin,system-ui,-apple-system,"Segoe 
 .sub{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;opacity:.6;pointer-events:none}
 .rand{position:absolute;right:14px;bottom:12px;font-size:12px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer}
 .pad{background:var(--card);border-left:1px solid var(--line);padding:16px 20px 20px;display:flex;flex-direction:column;gap:11px;overflow:auto;min-height:0}
-.pad h2{margin:0;font-family:Cabin,system-ui,sans-serif;font-weight:700;font-size:26px;letter-spacing:-.02em}
+.pad h2{text-align:center;margin:0;font-family:Cabin,system-ui,sans-serif;font-weight:700;font-size:26px;letter-spacing:-.02em}
 .pad h2 .r{color:#e51e2f}
 .hint{margin:0;font-size:12.5px;opacity:.65}
-.canvaswrap{flex:0 0 auto;position:sticky;top:0;z-index:5;border:3px dashed #8f8874;border-radius:50%;background:#fff;padding:0;overflow:hidden;width:min(100%,270px);aspect-ratio:196/216;margin:0 auto;box-shadow:0 0 0 6px #f1efe6}
+.canvaswrap{flex:0 0 auto;position:sticky;top:0;z-index:5;border:3px dashed #8f8874;border-radius:18px;background:#fff;padding:0;overflow:hidden;width:min(100%,270px);aspect-ratio:1/1;margin:0 auto;box-shadow:0 0 0 6px #f1efe6}
 .padhint{text-align:center;font-size:12px;font-weight:700;opacity:.6;margin:-4px 0 0}
-#pad{display:block;position:absolute;width:204.082%;max-height:none;left:-52.041%;top:-44.907%;aspect-ratio:1/1;touch-action:none;cursor:crosshair}
+#pad{display:block;position:absolute;width:181.818%;max-height:none;left:-40.909%;top:-43.182%;aspect-ratio:1/1;touch-action:none;cursor:crosshair}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .lbl{font-size:12px;font-weight:600;width:78px;opacity:.7}
 .sw{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line);cursor:pointer;padding:0}
@@ -509,12 +509,10 @@ function redraw(){
   pctx.setTransform(pdpr,0,0,pdpr,0,0);
   renderFace(pctx, {tpl, fill, strokes, guide: true, peep: sel, hijC: (sel.head === 'Hijab' || isTurban(sel.head)) ? hijC : null, hairC, hatC});
 }
-const OV = {cx: 200, cy: 205, rx: 98, ry: 108};   /* the dotted oval: guests can only draw inside it */
+const BOX = [90, 95, 310, 315];   /* the dotted square: guests can only draw inside it */
 function pt(e){
-  const r = pad.getBoundingClientRect(); let x = (e.clientX - r.left) * S / r.width, y = (e.clientY - r.top) * S / r.height;
-  const dx = (x - OV.cx) / OV.rx, dy = (y - OV.cy) / OV.ry, d = Math.hypot(dx, dy);
-  if (d > 1){ x = OV.cx + dx / d * OV.rx; y = OV.cy + dy / d * OV.ry; }
-  return [x, y];
+  const r = pad.getBoundingClientRect(), x = (e.clientX - r.left) * S / r.width, y = (e.clientY - r.top) * S / r.height;
+  return [Math.max(BOX[0], Math.min(BOX[2], x)), Math.max(BOX[1], Math.min(BOX[3], y))];
 }
 pad.addEventListener('pointerdown', e => { e.preventDefault(); pad.setPointerCapture(e.pointerId); cur = {c: pen, w: size, p: [pt(e)]}; strokes.push(cur); redraw(); });
 pad.addEventListener('pointermove', e => { if (!cur) return; cur.p.push(pt(e)); redraw(); });
@@ -790,7 +788,7 @@ function buildStrip(id, kind){
     el.appendChild(b);
   });
 }
-const SUGS = ['I am VCMDer','VCMD fire','Go VCMD!','I love VCMD','#boldauthenticdriven','I am BAD!'];
+const SUGS = ['I am VCMDer','VCMD is 🔥','Go VCMD!','I ❤️ VCMD','#boldauthenticdriven','I am BAD!'];
 (function sugChips(){
   const el = document.getElementById('sugs'); if (!el) return;
   SUGS.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'hc'; b.textContent = t; b.style.padding = '6px 12px';
