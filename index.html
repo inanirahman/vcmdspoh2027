@@ -19,15 +19,15 @@ html,body{margin:0;height:100%;font-family:Cabin,system-ui,-apple-system,"Segoe 
 .hero{position:absolute;left:0;right:0;top:12px;text-align:center;pointer-events:none;color:var(--ink);font-family:Cabin,system-ui,sans-serif}
 .kicker{font-weight:700;text-transform:uppercase;letter-spacing:.03em;font-size:12px}
 .title{margin:4px 0 0;font-weight:700;letter-spacing:-.02em;line-height:.9;font-size:30px;white-space:nowrap}
-.title .r{color:#b64633}
+.title .r{color:#e51e2f}
 .tag{display:none;font-weight:400;margin-top:1.2vh;font-size:14px}
 .logomark{display:none;position:absolute;left:50%;top:10px;transform:translateX(-50%);width:46px;height:auto;pointer-events:none}
-.logo{mix-blend-mode:multiply;display:none;position:absolute;right:1.6vw;top:2.4vh;width:clamp(110px,15vw,320px);height:auto;pointer-events:none}
+.logo{display:none;position:absolute;right:1.6vw;top:2.4vh;width:clamp(170px,20vw,420px);height:auto;pointer-events:none}
 .sub{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;opacity:.6;pointer-events:none}
 .rand{position:absolute;right:14px;bottom:12px;font-size:12px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer}
 .pad{background:var(--card);border-left:1px solid var(--line);padding:16px 20px 20px;display:flex;flex-direction:column;gap:11px;overflow:auto;min-height:0}
 .pad h2{margin:0;font-family:Cabin,system-ui,sans-serif;font-weight:700;font-size:26px;letter-spacing:-.02em}
-.pad h2 .r{color:#b64633}
+.pad h2 .r{color:#e51e2f}
 .hint{margin:0;font-size:12.5px;opacity:.65}
 .canvaswrap{flex:0 0 auto;position:sticky;top:0;z-index:5;border:3px dashed #8f8874;border-radius:50%;background:#fff;padding:0;overflow:hidden;width:min(100%,270px);aspect-ratio:196/216;margin:0 auto;box-shadow:0 0 0 6px #f1efe6}
 .padhint{text-align:center;font-size:12px;font-weight:700;opacity:.6;margin:-4px 0 0}
@@ -84,7 +84,7 @@ input.txt:focus{outline:none;border-color:var(--ink)}
 .app[data-mode="phone"] .tag{display:block;font-size:13px;margin-top:6px;opacity:.75}
 .app[data-mode="phone"] .sub{display:none}
 .app[data-mode="phone"] .admbtn{top:auto;bottom:2px;left:4px}
-.app[data-mode="phone"] .stat{top:auto;bottom:30px;left:12px}
+.app[data-mode="phone"] .stat{top:auto;bottom:10px;left:62px}
 .app[data-mode="phone"] .logo{display:none}
 .app[data-mode="phone"] .logomark{display:block}
 .app[data-mode="phone"] .credit{left:auto;right:10px;text-align:right;bottom:8px;font-size:8px;opacity:.45}
@@ -99,10 +99,17 @@ input.txt:focus{outline:none;border-color:var(--ink)}
 .app[data-mode="tv"] .logo,.app[data-mode="split"] .logo{display:block}
 .app[data-mode="split"] .logo{width:clamp(90px,11vw,200px)}
 .app[data-mode="tv"] .sub{font-size:clamp(15px,1.6vw,32px);bottom:1.6vh;opacity:.8;font-weight:500}
-.qr{position:absolute;left:1.4vw;bottom:2vh;background:#fff;border:2.5px solid var(--ink);border-radius:18px;padding:10px 10px 8px;text-align:center;display:none;box-shadow:0 5px 0 var(--ink)}
-.qr canvas{display:block;width:clamp(110px,12vw,230px);height:auto}
+.qr{position:absolute;left:1.4vw;bottom:4.4vh;width:clamp(150px,13vw,260px);box-sizing:border-box;background:#fff;border:2.5px solid var(--ink);border-radius:18px;padding:10px 10px 10px;text-align:center;display:none;box-shadow:0 5px 0 var(--ink)}
+.qr canvas{display:block;width:100%;height:auto}
 .qr b{display:block;font-family:Cabin,system-ui,sans-serif;font-weight:700;font-size:clamp(13px,1.2vw,22px);letter-spacing:1px;margin-top:6px}
 .app[data-mode="tv"] .qr{display:block}
+.qr2{left:auto;right:1.4vw}
+.qr small{display:block;font-family:Cabin,system-ui,sans-serif;font-weight:400;font-size:clamp(11px,1vw,18px);margin-top:3px;opacity:.8}
+.qr b{line-height:1.15}
+.follow{display:none;position:absolute;left:0;right:0;bottom:26px;text-align:center;font-size:13px;line-height:1.35;z-index:2}
+.follow b{display:block;font-size:14px}
+.follow a{color:inherit;font-weight:700;text-decoration:underline}
+.app[data-mode="phone"] .follow{display:block}
 .admbtn{position:absolute;left:10px;top:8px;border:none;background:transparent;font-size:12px;opacity:.35;cursor:pointer;padding:6px 8px;display:none}
 .admbtn:hover{opacity:.9}
 .stat{position:absolute;left:10px;top:34px;font-size:11px;opacity:.55;pointer-events:none}
@@ -127,11 +134,13 @@ input.txt:focus{outline:none;border-color:var(--ink)}
       <div class="title"><span>FACE THE</span> <span class="r">CROWD.</span></div>
       <div class="tag">Different faces. One creative space.</div>
     </div>
-    <img class="logo" src="logo.png" alt="Visual Communication and Motion Design">
+    <img class="logo" src="logo-lockup.svg" alt="Visual Communication and Motion Design">
     <img class="logomark" src="logo-mark.svg" alt="VCMD">
     <canvas id="wall"></canvas>
     <div class="sub" id="sub">Scan. Create. Join the crowd.</div>
-    <div class="qr" id="qrBox"><canvas id="qrCv"></canvas><b>SCAN TO JOIN</b></div>
+    <div class="qr" id="qrBox"><canvas id="qrCv"></canvas><b>SCAN TO JOIN<br>THE CROWD.</b><small>Use your phone camera</small></div>
+    <div class="qr qr2" id="qrIg"><canvas id="qrIgCv"></canvas><b>FOLLOW US<br>@mad.vcmd</b><small>Instagram | TikTok</small></div>
+    <div class="follow" id="follow"><b>Follow us @mad.vcmd</b><a href="https://www.instagram.com/mad.vcmd/" target="_blank" rel="noopener">Instagram</a> | <a href="https://www.tiktok.com/@mad.vcmd/" target="_blank" rel="noopener">TikTok</a></div>
     <span class="stat" id="stat"></span>
     <button class="admbtn" id="admBtn">Admin</button>
     <div class="admin" id="admin">
@@ -578,7 +587,7 @@ const easeIO = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
 function noGo(){
   const wr = wall.getBoundingClientRect(), out = []; if (!wr.width) return out;
   const add = r => { if (r.width > 4 && r.height > 4) out.push([(r.left - wr.left) / wr.width, (r.top - wr.top) / wr.height, (r.right - wr.left) / wr.width, (r.bottom - wr.top) / wr.height]); };
-  document.querySelectorAll(app.dataset.mode === 'phone' ? '.hero, .credit, #stat, #admBtn' : '.hero, #sub, .credit').forEach(el => { if (getComputedStyle(el).display === 'none') return;
+  document.querySelectorAll(app.dataset.mode === 'phone' ? '.hero, .credit, #stat, #admBtn, #follow' : '.hero, #sub, .credit').forEach(el => { if (getComputedStyle(el).display === 'none') return;
     const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
     while ((n = tw.nextNode())){ if (!n.nodeValue.trim()) continue; const g = document.createRange(); g.selectNodeContents(n); add(g.getBoundingClientRect()); } });
   document.querySelectorAll('.logo, .logomark').forEach(lg => { if (getComputedStyle(lg).display !== 'none') add(lg.getBoundingClientRect()); });
@@ -589,7 +598,7 @@ function pickHome(){
   let best = null, bd = -1;
   for (let i = 0; i < 60; i++){
     const hx = 0.07 + Math.random() * 0.86, hy = 0.15 + Math.random() * 0.72;
-    if (app.dataset.mode === 'tv' && hx < 0.19 && hy > 0.62) continue;
+    if (app.dataset.mode === 'tv' && (hx < 0.19 || hx > 0.81) && hy > 0.62) continue;
     if (zones.some(z => hx > z[0] - px && hx < z[2] + px && hy > z[1] - py && hy < z[3] + py)) continue;
     let md = 9;
     for (const s of sprites){ const d = Math.hypot(hx - s.hx, (hy - s.hy) * 1.5); if (d < md) md = d; }
@@ -929,6 +938,7 @@ const DEFAULT_LINK = location.origin + location.pathname.replace(/[^\/]*$/, '');
 let guestLink = (function(){ try { return localStorage.getItem('spoh_link') || DEFAULT_LINK; } catch (e) { return DEFAULT_LINK; } })();
 function drawQR(){ qrDraw(document.getElementById('qrCv'), guestLink); document.getElementById('lnk').value = guestLink; }
 drawQR();
+qrDraw(document.getElementById('qrIgCv'), 'https://www.instagram.com/mad.vcmd/');
 
 /* ---------- shared wall (Supabase) ---------- */
 let sb = null, firstLoad = true, admin = false, lastSend = 0;
