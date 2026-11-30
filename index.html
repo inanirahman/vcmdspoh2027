@@ -995,6 +995,13 @@ const known = new Set(), pending = new Set();
 const setStat = t => document.getElementById('stat').textContent = t;
 function loadImg(url, cb){ const im = new Image(); im.onload = () => cb(im); im.src = url; }
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random()*16|0; return (c === 'x' ? r : (r&3|8)).toString(16); }));
+/* anonymous visitor code: random, stored on the phone only, used to count unique people (not a phone ID) */
+let VID = ''; try { VID = localStorage.getItem('spoh_vid') || ''; if (!VID){ VID = uuid(); localStorage.setItem('spoh_vid', VID); } } catch(e){ VID = VID || uuid(); }
+function logVisit(){
+  if (!sb || app.dataset.mode !== 'phone') return;
+  try { if (sessionStorage.getItem('spoh_seen')) return; sessionStorage.setItem('spoh_seen', '1'); } catch(e){}
+  sb.from('visits').insert({vid: VID}).then(() => {}, () => {});
+}
 function sendFace(c, name, say){
   if (Date.now() - lastSend < 6000 && sb){ showToast('Nice! Wait a few seconds before sending another.'); return; }
   lastSend = Date.now();
@@ -1003,8 +1010,11 @@ function sendFace(c, name, say){
   if (!sb) return;
   const sm = document.createElement('canvas'); sm.width = sm.height = 256; sm.getContext('2d').drawImage(c, 0, 0, 256, 256);
   let url = sm.toDataURL('image/webp', 0.85); if (url.indexOf('data:image/webp') !== 0) url = sm.toDataURL('image/png');
-  sb.from('faces').insert({id, name: name.slice(0, 30), say: (say || '').slice(0, 80), img: url}).then(r => {
-    if (r.error){ showToast('Could not reach the wall. Try again.'); lastSend = 0; } else { showToast('Sent! Look at the big screen'); refreshCount(); }
+  const row = {id, name: name.slice(0, 30), say: (say || '').slice(0, 80), img: url};
+  const done = r => { if (r.error){ showToast('Could not reach the wall. Try again.'); lastSend = 0; } else { showToast('Sent! Look at the big screen'); refreshCount(); } };
+  sb.from('faces').insert({...row, vid: VID}).then(r => {
+    if (r.error && /vid/i.test(r.error.message || '')) sb.from('faces').insert(row).then(done);   /* column not added yet: still send */
+    else done(r);
   });
 }
 function addRow(d, pop, delay){
@@ -1039,11 +1049,21 @@ function refreshCount(){
 }
 async function loadStats(){
   const box = document.getElementById('statBody'); if (!sb){ box.textContent = 'Not connected'; return; }
-  const r = await sb.from('faces').select('created_at').order('created_at', {ascending: true}).limit(20000);
+  let r = await sb.from('faces').select('created_at,vid').order('created_at', {ascending: true}).limit(20000), hasVid = true;
+  if (r.error){ hasVid = false; r = await sb.from('faces').select('created_at').order('created_at', {ascending: true}).limit(20000); }
   if (r.error){ box.textContent = 'Could not load numbers'; return; }
-  const per = {}; r.data.forEach(d => { const k = new Date(new Date(d.created_at).getTime() + SG).toISOString().slice(0, 10); per[k] = (per[k] || 0) + 1; });
+  const v = await sb.from('visits').select('created_at,vid').limit(50000), haveVisits = !v.error;
+  const day = t => new Date(new Date(t).getTime() + SG).toISOString().slice(0, 10);
+  const per = {}, slot = k => per[k] || (per[k] = {f: 0, p: new Set(), o: new Set()});
+  r.data.forEach(d => { const e = slot(day(d.created_at)); e.f++; if (d.vid) e.p.add(d.vid); });
+  if (haveVisits) v.data.forEach(d => { if (d.vid) slot(day(d.created_at)).o.add(d.vid); });
   const days = Object.keys(per).sort(), fmt = k => new Date(k + 'T00:00:00Z').toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC'});
-  box.innerHTML = '<div class="r2"><b>All days</b><b>' + r.data.length + '</b></div>' + (days.length ? days.map(k => '<div class="r2"><span>' + fmt(k) + '</span><span>' + per[k] + '</span></div>').join('') : '<div>No faces yet</div>');
+  const allP = new Set(), allO = new Set(); days.forEach(k => { per[k].p.forEach(x => allP.add(x)); per[k].o.forEach(x => allO.add(x)); });
+  const line = (n, e) => '<div class="r2"><span>' + n + '</span><span>' + e.f + ' faces' + (hasVid ? ' · ' + e.p.size + ' people' : '') + (haveVisits ? ' · ' + e.o.size + ' opened' : '') + '</span></div>';
+  box.innerHTML = '<div class="r2"><b>All days</b><b>' + r.data.length + ' faces' + (hasVid ? ' · ' + allP.size + ' people' : '') + (haveVisits ? ' · ' + allO.size + ' opened' : '') + '</b></div>'
+    + (days.length ? days.map(k => line(fmt(k), per[k])).join('') : '<div>No faces yet</div>')
+    + '<div style="opacity:.6;margin-top:6px;font-size:.85em">people = different phones that sent a face · opened = phones that opened the page</div>'
+    + (hasVid && haveVisits ? '' : '<div style="opacity:.6;margin-top:4px;font-size:.85em">Run the new SQL in Supabase to turn on people / opened.</div>');
 }
 function startSync(){
   const why = typeof supabase === 'undefined' ? 'the Supabase library did not load (check internet)'
@@ -1051,6 +1071,7 @@ function startSync(){
     : (!SPOH_CONFIG.url || !SPOH_CONFIG.key || SPOH_CONFIG.url.indexOf('PASTE') >= 0) ? 'config.js still has the PASTE placeholders' : '';
   if (why){ setStat('Demo mode: ' + why); seedDemo(); return; }
   sb = supabase.createClient(SPOH_CONFIG.url, SPOH_CONFIG.key);
+  logVisit();
   loadAll();
   sb.channel('faces-live').on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'faces'}, p => { addRow(p.new, true, 0); trimWall(); refreshCount(); })
     .on('postgres_changes', {event: 'DELETE', schema: 'public', table: 'faces'}, p => { if (p.old && p.old.id) removeId(p.old.id); else loadAll(); })
