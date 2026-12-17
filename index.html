@@ -179,6 +179,8 @@ input.txt:focus{outline:none;border-color:var(--ink)}
     <div class="canvaswrap"><canvas id="pad"></canvas></div>
     <div class="padhint">Draw inside the dotted line</div>
     <div class="pk" id="pk">
+      <div class="row"><button class="btn" id="surprise">🎲 Surprise me</button></div>
+      <p class="hint">Make your character, then draw your own hair, hijab or glasses on top. You can draw outside the head too.</p>
       <div class="row"><span class="lbl">Hair</span></div><div class="strip" id="stHead"></div>
       <div class="row"><span class="lbl">Face</span></div><div class="strip" id="stFace"></div>
       <div class="row"><span class="lbl">Glasses</span></div><div class="strip" id="stAcc"></div>
@@ -186,9 +188,7 @@ input.txt:focus{outline:none;border-color:var(--ink)}
       <div class="row"><span class="lbl">Extras</span><span id="exs" class="row"></span></div>
       <div class="row" id="hairRow"><span class="lbl">Hair colour</span><span id="hairs" class="row"></span></div>
       <div class="row" id="hijRow" style="display:none"><span class="lbl">Hijab colour</span><span id="hijs" class="row"></span></div>
-      <div class="row"><button class="btn" id="surprise">🎲 Surprise me</button></div>
     </div>
-    <p class="hint">Make your character, then draw your own hair, hijab or glasses on top. You can draw outside the head too.</p>
     <div class="row"><span class="lbl">Face colour</span><span id="fills" class="row"></span></div>
     <div class="row"><span class="lbl">Pen colour</span><span id="pens" class="row"></span></div>
     <div class="row"><span class="lbl">Pen size</span><span id="sizes" class="row"></span><button class="btn" id="undo">Undo</button><button class="btn" id="clear">Clear</button></div>
@@ -826,7 +826,7 @@ function thumbCanvas(kind, name){
   if (name[0] === '*'){ x.fillStyle = '#aaa'; x.font = '20px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('none', 48, 48); return c; }
   const sc = Math.min(88 / a[0], 88 / a[1]);
   x.translate(48 - a[0] * sc / 2, 48 - a[1] * sc / 2); x.scale(sc, sc);
-  drawAtom(x, kind, name, 0, 0, {fill: '#f3dcc3'});
+  drawAtom(x, kind, name, 0, 0, {fill: '#f3dcc3', hairC: INK, hatC: '#8d8d8d'});   /* hair thumbnails are filled in too, like on the face */
   return c;
 }
 function buildStrip(id, kind){
