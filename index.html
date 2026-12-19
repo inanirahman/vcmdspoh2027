@@ -125,6 +125,17 @@ input.txt:focus{outline:none;border-color:var(--ink)}
 .admin h3{margin:0;font-family:Cabin,system-ui,sans-serif;font-weight:700;font-size:18px;letter-spacing:1px}
 .admin .btn{padding:8px 10px;font-size:13px}
 .admin .danger{background:#c0392b;color:#fff;border-color:#c0392b;font-weight:700}
+#mgr{position:fixed;inset:0;z-index:60;background:#faf8f0;overflow:auto;display:none;padding:14px;box-sizing:border-box}
+#mgr.on{display:block}
+.mgrbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;top:-14px;background:#faf8f0;padding:8px 0;z-index:2}
+.mgrbar select{font-size:15px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);font-family:inherit;background:#fff}
+.mgrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+.mgrcard{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+.mgrcard img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:10px;background:#fff}
+.mgrcard .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mgrcard .sy{opacity:.75;min-height:1.2em;overflow:hidden;text-overflow:ellipsis}
+.mgrcard .tm{opacity:.55}
+.mgrcard .btn{padding:6px 8px;font-size:13px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:99px;font-size:15px;font-weight:600;opacity:0;transition:.3s;z-index:60;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .hc{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px 5px 6px;font-size:13px;cursor:pointer;font-family:inherit}
@@ -167,6 +178,8 @@ input.txt:focus{outline:none;border-color:var(--ink)}
         <button class="btn" id="lnkSave">Save link</button>
         <button class="btn" id="fsBtn">Full screen</button>
         <button class="btn" id="rand">+ add a random face (test)</button>
+        <button class="btn" id="mgrOpen">See faces / delete one</button>
+        <button class="btn" id="dlAll">Download all faces (zip)</button>
         <button class="btn danger" id="clearAll">Clear all faces</button>
         <button class="btn" id="admOut">Log out</button>
       </div>
@@ -214,8 +227,16 @@ const SIZES = [3, 7, 14, 26];
 const BAD_SUB = ['fuck','bitch','cunt','asshole','bastard','whore','nigger','nigga','faggot','cocksucker','motherfucker','pussy','dickhead','wanker','bollock','pukimak','kanina','chibai','cheebai','lanjiao','lanjiau','bangsat','celaka','jackass','dumbass','arsehole','bullshit','horseshit','makkau','makau','kannina','kaninabu','kanasai','kanasi','knnccb','knnbccb','nabei','nabeh','pundek','sundal','keparat','haramjadah','pantat','pepek','lancau','lancao','jibai','jibye','cibai','cheebye','chibye','diulei','diunei','diu lei','tamade','nmsl','wcnm','chaogeng','chaoahgua','pcb','kanjiu','lau jiao','laujiao','lanchiao','lanchiau','lanjiao','pukima','pokemak','pukimai'];
 const BAD_WORD = ['shit','shits','shitty','shitting','shithead','shitface','dipshit','twat','prick','pricks','slut','sluts','slutty','stupid','idiot','moron','dumb','retard','retarded','loser','ugly','suck','sucks','damn','crap','piss','pissed','wtf','stfu','knn','ccb','puki','sial','bodoh','anjing','babi','fag','tranny','chink','paki','spic','kike','coon','gook','wetback','sex','porn','dildo','penis','vagina','boob','boobs','tits','titty','cock','dick','cum','anal','blowjob','handjob','orgasm','horny','nude','nudes','rape','rapist','cb','tmd','cnm','dllm','dll','kns','nnb','cheebai','chibai','kys','nazi','hitler','jerk','ass','arse','hoe'];
 const BAD_PHRASE = ['kill yourself','kill urself','go die','shut up','mak kau hijau','mak kau','mak kau hijo','mak hijau','kan ni na','kan ni sai','kan na sai','chee bye','chee bai','chi bai','chi bye','lan jiao','lan jiau','lan chiao','pu ki mak','puki mak','na bei','na beh','ka na sai','chao ah gua','chao geng','chao cb','lao jiao','diu lei','diu nei','diu lei lou mou','dll m','ta ma de','ni ma si le','cao ni ma','si hai','si gina'];
+/* short / vowel-less spellings: fck, fuk, fcuk, sht, btch, cnt ... (whole word) or inside a longer word (substring) */
+BAD_SUB.push('fck','fcuk','fvck','fxck','fuq','phuck','phuk','fuking','fuker','fukin','fking','fkin','fkng','biatch','btch','mthrfck','mutherfuck','motherfuk','shyt','shiit','b1tch','pusi','pussi','kont0l');
+BAD_WORD.push('fk','fkn','fuk','fuc','fuq','fcku','fker','fukr','sht','shet','cnt','dck','mf','mofo','mfer','mothafucka','bish','bitchy','biatch','wtfk','phuk','effin','arsehole','azz','asshat','dumbass','pukimak');
+/* more Malay, Hokkien, Cantonese, Mandarin (pinyin) and Singlish */
+BAD_SUB.push('kimak','kimmak','pantek','pantat','burit','butoh','konek','kontol','titit','mampus','pondan','pelacur','bangang','bengap','tolol','goblok','bajingan','jancok','jancuk','ngentot','pangsai','pukgai','pokgai','puk gai','shabi','sha bi','wocao','nimabi','gundan','hundan','wangbadan','biaozi','caonima','caobi','niangpi','kaobei','kaobu','ganlinniang','ganinna','ganina','kanneh','knnbcb','nnbcb','tiulei','tiunei','ngaulei','lanpa','lanchi','laochibai','chaocheebye','cheebye','chibye','sohai');
+BAD_WORD.push('taik','tahi','bapok','jalang','lonte','memek','binatang','lampa','jiba','sohai','pantek','kimak','dnlm','nlmb','sbsb','cb','cbn','nbcb','ccb','knn','kns','tnnd','pcb','pkm','pkmk','kmk','shabi','nima de');
+BAD_PHRASE.push('wo cao','cao ni','cao ni ma','sha bi','sha bi','wang ba dan','wang ba','biao zi','ji ba','cao bi','kao bei','kao bu','gan lin niang','gan lin na','gan ni na','gan ni nia','ka ni na','kan ni nia','lao chi bai','lao chee bye','pua chao chee bye','chao chee bye','chao chee bai','lan pa','tiu lei','tiu nei','tiu lei lou mou','ngau lei','pok gai','puk gai','so hai','sia suay','pang sai','bapak kau','bapa kau','mak hang','bapak hang','anak haram','anak anjing','anak babi','babi lah','mati lah kau','pergi mampus','pergi mati','kau mati','sial lah','bodoh lah','si lan jiao','ah gua','ah kua','bu yao lian','bu yao lan');
 const collapse = t => t.replace(/(.)\1+/g, '$1');
 const BAD_NS = ['makkauhijau','makkau','pukimak','cheebai','chibai','cibai','lanjiao','lanjiau','kanina','kannina','nabei','pundek','sundal','keparat','haramjadah','knnccb','diulei','chaoahgua','kanasai','chaogeng'];
+BAD_NS.push('caonima','woshicao','ganlinniang','ganninna','ganinna','kanninna','kankanina','tiulei','tiunei','tiulou','ngaulei','laochibai','chaocheebye','chaocheebai','pangsai','bapakkau','anakharam','anakanjing','anakbabi','pergimampus','kaumati','shabi','wangbadan','biaozi','kaobei','pokgai','pukgai');
 const BAD_NSC = BAD_NS.map(collapse), BAD_SUBC = BAD_SUB.map(collapse), BAD_WORDC = new Set(BAD_WORD.map(collapse)), BAD_PHRASEC = BAD_PHRASE.map(collapse);
 function isBad(text){
   if (!text) return false;
@@ -1254,6 +1275,102 @@ clrBtn.onclick = async () => {
   if (r.error){ showToast('Log in as admin first'); return; }
   sprites.length = 0; known.clear(); showToast('Wall cleared');
 };
+
+/* ---------- see faces / delete one / download all (admin) ---------- */
+const mgr = document.createElement('div'); mgr.id = 'mgr';
+mgr.innerHTML = '<div class="mgrbar"><b style="font-size:18px">Faces</b><select id="mgrDay"></select><button class="btn" id="mgrClose">Close</button><span class="hint" id="mgrMsg"></span></div><div class="mgrgrid" id="mgrGrid"></div>';
+document.body.appendChild(mgr);
+const mgrDay = document.getElementById('mgrDay'), mgrGrid = document.getElementById('mgrGrid'), mgrMsg = document.getElementById('mgrMsg');
+const sgDay = t => new Date(new Date(t).getTime() + SG).toISOString().slice(0, 10);
+const dayLabel = k => new Date(k + 'T00:00:00Z').toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC'});
+const sgTime = t => new Date(new Date(t).getTime() + SG).toISOString().slice(11, 16);
+document.getElementById('mgrClose').onclick = () => mgr.classList.remove('on');
+document.getElementById('mgrOpen').onclick = async () => {
+  if (!sb){ showToast('Not connected'); return; }
+  mgr.classList.add('on'); mgrMsg.textContent = 'Loading…'; mgrGrid.innerHTML = '';
+  const r = await sb.from('faces').select('id,created_at').order('created_at', {ascending: false}).limit(20000);
+  if (r.error){ mgrMsg.textContent = 'Could not load. Log in as admin and try again.'; return; }
+  const per = {}; r.data.forEach(d => { const k = sgDay(d.created_at); per[k] = (per[k] || 0) + 1; });
+  const days = Object.keys(per).sort().reverse();
+  mgrDay.innerHTML = ''; days.forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = dayLabel(k) + ' (' + per[k] + ')'; mgrDay.appendChild(o); });
+  if (!days.length){ mgrMsg.textContent = 'No faces yet'; return; }
+  loadMgrDay();
+};
+mgrDay.onchange = () => loadMgrDay();
+async function loadMgrDay(){
+  mgrMsg.textContent = 'Loading…'; mgrGrid.innerHTML = '';
+  const start = new Date(new Date(mgrDay.value + 'T00:00:00Z').getTime() - SG), end = new Date(start.getTime() + 864e5);
+  const r = await sb.from('faces').select('id,name,say,img,created_at').gte('created_at', start.toISOString()).lt('created_at', end.toISOString()).order('created_at', {ascending: false}).limit(400);
+  if (r.error){ mgrMsg.textContent = 'Could not load this day'; return; }
+  mgrMsg.textContent = r.data.length + ' faces. Tap Delete twice to remove one.';
+  r.data.forEach(d => {
+    const c = document.createElement('div'); c.className = 'mgrcard';
+    const im = document.createElement('img'); im.src = d.img; c.appendChild(im);
+    const n = document.createElement('div'); n.className = 'nm'; n.textContent = d.name || 'Guest'; c.appendChild(n);
+    const sy = document.createElement('div'); sy.className = 'sy'; sy.textContent = d.say || ''; c.appendChild(sy);
+    const tm = document.createElement('div'); tm.className = 'tm'; tm.textContent = sgTime(d.created_at); c.appendChild(tm);
+    const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Delete'; let arm = 0;
+    b.onclick = async () => {
+      if (!arm){ b.textContent = 'Tap again to delete'; b.classList.add('danger'); arm = setTimeout(() => { arm = 0; b.textContent = 'Delete'; b.classList.remove('danger'); }, 3500); return; }
+      clearTimeout(arm); b.disabled = true; b.textContent = 'Deleting…';
+      const x = await sb.from('faces').delete().eq('id', d.id);
+      if (x.error){ b.disabled = false; b.textContent = 'Delete'; b.classList.remove('danger'); arm = 0; showToast('Could not delete. Log in as admin first.'); return; }
+      removeId(d.id); c.remove(); refreshCount(); showToast('Face deleted');
+    };
+    c.appendChild(b); mgrGrid.appendChild(c);
+  });
+}
+/* download everything as a zip: each face as a PNG, plus a list (faces.csv) */
+const CRC = (() => { const t = []; for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8){ let c = -1; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; }
+function makeZip(files){
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  files.forEach(f => {
+    const nm = enc.encode(f.name), crc = crc32(f.data), d = f.date, len = f.data.length;
+    const dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(), tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, tm, true); h.setUint16(12, dt, true);
+    h.setUint32(14, crc, true); h.setUint32(18, len, true); h.setUint32(22, len, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), nm, f.data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true); c.setUint16(12, tm, true); c.setUint16(14, dt, true);
+    c.setUint32(16, crc, true); c.setUint32(20, len, true); c.setUint32(24, len, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), nm); off += 30 + nm.length + len;
+  });
+  const cs = central.reduce((a, b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob(parts.concat(central, [new Uint8Array(e.buffer)]), {type: 'application/zip'});
+}
+function toPngBytes(url){
+  return new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth || 256; c.height = im.naturalHeight || 256; c.getContext('2d').drawImage(im, 0, 0); c.toBlob(b => b ? b.arrayBuffer().then(a => res(new Uint8Array(a))) : res(null), 'image/png'); }; im.onerror = () => res(null); im.src = url; });
+}
+const dlBtn = document.getElementById('dlAll');
+dlBtn.onclick = async () => {
+  if (!sb){ showToast('Not connected'); return; }
+  const label = dlBtn.textContent; dlBtn.disabled = true;
+  try {
+    const rows = []; for (let i = 0; ; i += 40){
+      dlBtn.textContent = 'Loading ' + rows.length + '…';
+      const r = await sb.from('faces').select('id,name,say,img,created_at').order('created_at', {ascending: true}).range(i, i + 39);
+      if (r.error){ showToast('Could not load. Log in as admin first.'); return; }
+      rows.push(...r.data); if (r.data.length < 40) break;
+    }
+    if (!rows.length){ showToast('No faces yet'); return; }
+    const files = [], enc = new TextEncoder(), q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"', csv = ['file,name,message,day,time'];
+    for (let i = 0; i < rows.length; i++){
+      dlBtn.textContent = 'Making files ' + (i + 1) + '/' + rows.length;
+      const d = rows[i], bytes = await toPngBytes(d.img); if (!bytes) continue;
+      const safe = (d.name || 'Guest').replace(/[^\w\u00C0-\uFFFF -]+/g, '').trim().slice(0, 24) || 'Guest', day = sgDay(d.created_at), tm = sgTime(d.created_at);
+      const name = String(i + 1).padStart(3, '0') + '_' + day + '_' + tm.replace(':', '') + '_' + safe + '.png';
+      files.push({name, data: bytes, date: new Date(d.created_at)}); csv.push([q(name), q(d.name), q(d.say), day, tm].join(','));
+    }
+    files.push({name: 'faces.csv', data: enc.encode('\uFEFF' + csv.join('\r\n')), date: new Date()});
+    const url = URL.createObjectURL(makeZip(files)), a = document.createElement('a');
+    a.href = url; a.download = 'face-the-crowd-' + sgDay(new Date().toISOString()) + '.zip'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 20000);
+    showToast(files.length - 1 + ' faces downloaded');
+  } finally { dlBtn.disabled = false; dlBtn.textContent = label; }
+};
+
 startSync();
 
 buildPicker(); redraw();
