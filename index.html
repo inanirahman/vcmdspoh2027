@@ -174,6 +174,7 @@ input.txt:focus{outline:none;border-color:var(--ink)}
         <div class="stats" id="stats"><h4>Faces joined</h4><div id="statBody">Loading…</div></div>
         <button class="btn" id="statRef">Refresh numbers</button>
         <div class="row"><span class="lbl" style="width:auto">Screen</span><button class="chip" data-m="tv">TV wall</button><button class="chip" data-m="split">Wall + pad</button><button class="chip" data-m="phone">Phone</button></div>
+        <div class="field"><label for="wallDaySel">Wall shows (this screen only)</label><select class="txt" id="wallDaySel" style="font-size:13px;padding:8px 10px"></select></div>
         <div class="field"><label for="lnk">Guest link (the QR code opens this)</label><input class="txt" id="lnk" style="font-size:13px;padding:8px 10px"></div>
         <button class="btn" id="lnkSave">Save link</button>
         <button class="btn" id="fsBtn">Full screen</button>
@@ -1183,11 +1184,21 @@ function removeId(id){ const i = sprites.findIndex(s => s.id === id); if (i >= 0
 const WALL_MAX = 100;                                   /* the wall shows the latest 100 faces of today */
 const SG = 8 * 3600e3;                                  /* Singapore time = UTC+8 */
 function dayStartISO(){ const t = new Date(Date.now() + SG); t.setUTCHours(0, 0, 0, 0); return new Date(t.getTime() - SG).toISOString(); }
+let wallDay = 'today';
+try { wallDay = new URLSearchParams(location.search).get('day') || localStorage.getItem('spoh_day') || 'today'; } catch(e){}
+if (!/^(today|all|\d{4}-\d{2}-\d{2})$/.test(wallDay)) wallDay = 'today';
+function wallQ(q){
+  if (wallDay === 'today') return q.gte('created_at', dayStartISO());
+  if (wallDay === 'all') return q;
+  const a = new Date(new Date(wallDay + 'T00:00:00Z').getTime() - SG);
+  return q.gte('created_at', a.toISOString()).lt('created_at', new Date(a.getTime() + 864e5).toISOString());
+}
+const dayNice = k => new Date(k + 'T00:00:00Z').toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC'});
 let joinedToday = 0;
-function showCount(n){ joinedToday = n; const c = document.getElementById('cnt'); c.innerHTML = n ? '<b>' + n + '</b> ' + (n === 1 ? 'face' : 'faces') + ' joined today' : ''; c.classList.toggle('on', n > 0); }
+function showCount(n){ joinedToday = n; const c = document.getElementById('cnt'); c.innerHTML = n ? '<b>' + n + '</b> ' + (n === 1 ? 'face' : 'faces') + (wallDay === 'today' ? ' joined today' : wallDay === 'all' ? ' joined so far' : ' joined on ' + dayNice(wallDay)) : ''; c.classList.toggle('on', n > 0); }
 function trimWall(){ while (sprites.length > WALL_MAX){ const o = sprites.shift(); if (o.id) known.delete(o.id); } }
 async function loadAll(){
-  const r = await sb.from('faces').select('id,name,say,created_at', {count: 'exact'}).gte('created_at', dayStartISO()).order('created_at', {ascending: false}).limit(WALL_MAX);
+  const r = await wallQ(sb.from('faces').select('id,name,say,created_at', {count: 'exact'})).order('created_at', {ascending: false}).limit(WALL_MAX);
   if (r.error){ setStat('Connection problem'); return; }
   const rows = r.data.slice().reverse();
   const alive = new Set(rows.map(d => d.id));
@@ -1203,7 +1214,7 @@ async function loadAll(){
 let cntT = 0;
 function refreshCount(){
   clearTimeout(cntT);
-  cntT = setTimeout(async () => { if (!sb) return; const r = await sb.from('faces').select('id', {count: 'exact', head: true}).gte('created_at', dayStartISO()); if (!r.error && r.count != null) showCount(r.count); }, 800);
+  cntT = setTimeout(async () => { if (!sb) return; const r = await wallQ(sb.from('faces').select('id', {count: 'exact', head: true})); if (!r.error && r.count != null) showCount(r.count); }, 800);
 }
 async function loadStats(){
   const box = document.getElementById('statBody'); if (!sb){ box.textContent = 'Not connected'; return; }
@@ -1231,7 +1242,7 @@ function startSync(){
   sb = supabase.createClient(SPOH_CONFIG.url, SPOH_CONFIG.key);
   logVisit();
   loadAll();
-  sb.channel('faces-live').on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'faces'}, p => { addRow(p.new, true, 0); trimWall(); refreshCount(); })
+  sb.channel('faces-live').on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'faces'}, p => { if (wallDay === 'today' || wallDay === 'all') addRow(p.new, true, 0); trimWall(); refreshCount(); })
     .on('postgres_changes', {event: 'DELETE', schema: 'public', table: 'faces'}, p => { if (p.old && p.old.id) removeId(p.old.id); else loadAll(); })
     .subscribe(st => { if (st === 'SUBSCRIBED') loadAll(); else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') setStat('Reconnecting…'); });
   setInterval(() => { if (document.visibilityState === 'visible') loadAll(); }, 30000);   /* safety net if the live link drops */
@@ -1370,6 +1381,24 @@ dlBtn.onclick = async () => {
     showToast(files.length - 1 + ' faces downloaded');
   } finally { dlBtn.disabled = false; dlBtn.textContent = label; }
 };
+
+
+/* ---------- which day the wall shows (admin, saved on this screen) ---------- */
+const wallSel = document.getElementById('wallDaySel');
+async function fillWallDays(){
+  const keep = wallDay; let days = [];
+  if (sb){ const r = await sb.from('faces').select('created_at').order('created_at', {ascending: false}).limit(20000); if (!r.error) days = [...new Set(r.data.map(d => sgDay(d.created_at)))]; }
+  if (wallDay !== 'today' && wallDay !== 'all' && days.indexOf(wallDay) < 0) days.push(wallDay);
+  wallSel.innerHTML = '';
+  [['today', 'Today only (default)'], ['all', 'Latest from all days']].concat(days.sort().reverse().map(k => [k, dayNice(k)])).forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; wallSel.appendChild(o); });
+  wallSel.value = keep;
+}
+wallSel.onchange = () => {
+  wallDay = wallSel.value; try { localStorage.setItem('spoh_day', wallDay); } catch(e){}
+  sprites.length = 0; known.clear(); firstLoad = true; showCount(0);
+  if (sb) loadAll(); showToast(wallDay === 'today' ? 'Wall shows today' : wallDay === 'all' ? 'Wall shows latest from all days' : 'Wall shows ' + dayNice(wallDay));
+};
+admBtn.addEventListener('click', () => { if (admEl.classList.contains('on')) fillWallDays(); });
 
 startSync();
 
