@@ -1200,7 +1200,11 @@ function trimWall(){ while (sprites.length > WALL_MAX){ const o = sprites.shift(
 async function loadAll(){
   const r = await wallQ(sb.from('faces').select('id,name,say,created_at', {count: 'exact'})).order('created_at', {ascending: false}).limit(WALL_MAX);
   if (r.error){ setStat('Connection problem'); return; }
-  const rows = r.data.slice().reverse();
+  let rows = r.data.slice().reverse();
+  if (wallDay === 'today'){                                   /* faces the admin pinned from other days */
+    const pr = await sb.from('faces').select('id,name,say,created_at').eq('pinned', true).order('created_at', {ascending: false}).limit(40);
+    if (!pr.error && pr.data.length){ const have = new Set(rows.map(d => d.id)); rows = pr.data.filter(d => !have.has(d.id)).reverse().concat(rows); }
+  }
   const alive = new Set(rows.map(d => d.id));
   for (let i = sprites.length - 1; i >= 0; i--){ const id = sprites[i].id; if (id && !alive.has(id) && !pending.has(id)){ sprites.splice(i, 1); known.delete(id); } }
   const need = rows.filter(d => !known.has(d.id)), full = {};
@@ -1243,6 +1247,7 @@ function startSync(){
   logVisit();
   loadAll();
   sb.channel('faces-live').on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'faces'}, p => { if (wallDay === 'today' || wallDay === 'all') addRow(p.new, true, 0); trimWall(); refreshCount(); })
+    .on('postgres_changes', {event: 'UPDATE', schema: 'public', table: 'faces'}, () => loadAll())
     .on('postgres_changes', {event: 'DELETE', schema: 'public', table: 'faces'}, p => { if (p.old && p.old.id) removeId(p.old.id); else loadAll(); })
     .subscribe(st => { if (st === 'SUBSCRIBED') loadAll(); else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') setStat('Reconnecting…'); });
   setInterval(() => { if (document.visibilityState === 'visible') loadAll(); }, 30000);   /* safety net if the live link drops */
@@ -1291,6 +1296,7 @@ clrBtn.onclick = async () => {
 const mgr = document.createElement('div'); mgr.id = 'mgr';
 mgr.innerHTML = '<div class="mgrbar"><b style="font-size:18px">Faces</b><select id="mgrDay"></select><button class="btn" id="mgrClose">Close</button><span class="hint" id="mgrMsg"></span></div><div class="mgrgrid" id="mgrGrid"></div>';
 document.body.appendChild(mgr);
+let noPin = false;
 const mgrDay = document.getElementById('mgrDay'), mgrGrid = document.getElementById('mgrGrid'), mgrMsg = document.getElementById('mgrMsg');
 const sgDay = t => new Date(new Date(t).getTime() + SG).toISOString().slice(0, 10);
 const dayLabel = k => new Date(k + 'T00:00:00Z').toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC'});
@@ -1303,17 +1309,23 @@ document.getElementById('mgrOpen').onclick = async () => {
   if (r.error){ mgrMsg.textContent = 'Could not load. Log in as admin and try again.'; return; }
   const per = {}; r.data.forEach(d => { const k = sgDay(d.created_at); per[k] = (per[k] || 0) + 1; });
   const days = Object.keys(per).sort().reverse();
-  mgrDay.innerHTML = ''; days.forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = dayLabel(k) + ' (' + per[k] + ')'; mgrDay.appendChild(o); });
+  mgrDay.innerHTML = ''; { const o = document.createElement('option'); o.value = 'pinned'; o.textContent = '📌 Pinned to wall'; mgrDay.appendChild(o); } days.forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = dayLabel(k) + ' (' + per[k] + ')'; mgrDay.appendChild(o); });
   if (!days.length){ mgrMsg.textContent = 'No faces yet'; return; }
-  loadMgrDay();
+  mgrDay.value = days[0]; loadMgrDay();
 };
 mgrDay.onchange = () => loadMgrDay();
 async function loadMgrDay(){
   mgrMsg.textContent = 'Loading…'; mgrGrid.innerHTML = '';
   const start = new Date(new Date(mgrDay.value + 'T00:00:00Z').getTime() - SG), end = new Date(start.getTime() + 864e5);
-  const r = await sb.from('faces').select('id,name,say,img,created_at').gte('created_at', start.toISOString()).lt('created_at', end.toISOString()).order('created_at', {ascending: false}).limit(400);
-  if (r.error){ mgrMsg.textContent = 'Could not load this day'; return; }
-  mgrMsg.textContent = r.data.length + ' faces. Tap Delete twice to remove one.';
+  let r;
+  if (mgrDay.value === 'pinned') r = await sb.from('faces').select('id,name,say,img,created_at,pinned').eq('pinned', true).order('created_at', {ascending: false}).limit(400);
+  else {
+    const q = f => sb.from('faces').select(f).gte('created_at', start.toISOString()).lt('created_at', end.toISOString()).order('created_at', {ascending: false}).limit(400);
+    r = await q('id,name,say,img,created_at,pinned');
+    if (r.error){ noPin = true; r = await q('id,name,say,img,created_at'); } else noPin = false;
+  }
+  if (r.error){ mgrMsg.textContent = mgrDay.value === 'pinned' ? 'Nothing pinned yet (run supabase_pin.sql first)' : 'Could not load this day'; return; }
+  mgrMsg.textContent = r.data.length + ' faces. Tap Delete twice to remove one.' + (noPin ? ' (Add to wall needs supabase_pin.sql)' : '');
   r.data.forEach(d => {
     const c = document.createElement('div'); c.className = 'mgrcard';
     const im = document.createElement('img'); im.src = d.img; c.appendChild(im);
@@ -1328,7 +1340,18 @@ async function loadMgrDay(){
       if (x.error){ b.disabled = false; b.textContent = 'Delete'; b.classList.remove('danger'); arm = 0; showToast('Could not delete. Log in as admin first.'); return; }
       removeId(d.id); c.remove(); refreshCount(); showToast('Face deleted');
     };
-    c.appendChild(b); mgrGrid.appendChild(c);
+    const pb = document.createElement('button'); pb.className = 'btn'; let on = !!d.pinned;
+    const show = () => { pb.textContent = on ? 'On wall ✓ (tap to remove)' : 'Add to wall'; pb.style.fontWeight = on ? '700' : ''; c.style.borderColor = on ? '#2e8b57' : ''; };
+    show();
+    pb.onclick = async () => {
+      if (noPin){ showToast('Run supabase_pin.sql in Supabase first'); return; }
+      pb.disabled = true;
+      const x = await sb.from('faces').update({pinned: !on}).eq('id', d.id).select('id');
+      pb.disabled = false;
+      if (x.error || !x.data || !x.data.length){ showToast('Could not change it. Log in as admin, and run supabase_pin.sql.'); return; }
+      on = !on; show(); showToast(on ? 'Added to the wall' : 'Removed from the wall (still saved)');
+    };
+    c.appendChild(pb); c.appendChild(b); mgrGrid.appendChild(c);
   });
 }
 /* download everything as a zip: each face as a PNG, plus a list (faces.csv) */
