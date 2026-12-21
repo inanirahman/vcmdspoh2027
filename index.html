@@ -22,7 +22,7 @@ html,body{margin:0;height:100%;font-family:Cabin,system-ui,-apple-system,"Segoe 
 .title .r{color:#e51e2f}
 .tag{display:none;font-weight:400;margin-top:1.2vh;font-size:14px}
 .logomark{display:none;position:absolute;left:50%;top:10px;transform:translateX(-50%);width:46px;height:auto;pointer-events:none}
-.logo{display:none;position:absolute;right:1.6vw;top:2.4vh;width:clamp(170px,20vw,420px);height:auto;pointer-events:none}
+.logo{display:none;position:absolute;right:1.6vw;top:2.4vh;width:clamp(140px,15.5vw,330px);height:auto;pointer-events:none}
 .sub{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;opacity:.6;pointer-events:none}
 .rand{position:absolute;right:14px;bottom:12px;font-size:12px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer}
 .pad{background:var(--card);border-left:1px solid var(--line);padding:16px 20px 20px;display:flex;flex-direction:column;gap:11px;overflow:auto;min-height:0}
@@ -110,7 +110,8 @@ input.txt:focus{outline:none;border-color:var(--ink)}
 .qr canvas{display:block;width:100%;height:auto}
 .qr b{display:block;font-family:Cabin,system-ui,sans-serif;font-weight:700;font-size:clamp(13px,1.2vw,22px);letter-spacing:1px;margin-top:6px}
 .app[data-mode="tv"] .qr{display:block}
-.qr2{left:auto;right:1.4vw}
+.qr2{left:auto;right:1.4vw;width:clamp(120px,10.5vw,210px);padding:8px}
+.qr2 b{font-size:clamp(11px,1vw,18px)}.qr2 small{font-size:clamp(9px,.85vw,15px)}
 .qr small{display:block;font-family:Cabin,system-ui,sans-serif;font-weight:400;font-size:clamp(11px,1vw,18px);margin-top:3px;opacity:.8}
 .qr b{line-height:1.15}
 .follow{display:none;position:absolute;left:0;right:0;bottom:26px;text-align:center;font-size:13px;line-height:1.35;z-index:2}
@@ -118,7 +119,13 @@ input.txt:focus{outline:none;border-color:var(--ink)}
 .follow a{color:inherit;font-weight:700;text-decoration:underline}
 .app[data-mode="phone"] .follow{display:block}
 .admbtn{position:absolute;left:10px;top:8px;border:none;background:transparent;font-size:12px;opacity:.35;cursor:pointer;padding:6px 8px;display:none}
-.admbtn:hover{opacity:.9}
+.admbtn:hover,.admbtn:focus-visible{opacity:.9}
+/* hidden from guests: the Admin button shows when you hover the top-left corner, the status line only when you are logged in */
+.admbtn{opacity:0}
+body .stat{opacity:0}
+body.is-admin .stat{opacity:.55}
+body.is-admin .admbtn{opacity:.35}
+body.is-admin .admbtn:hover{opacity:.9}
 .stat{position:absolute;left:10px;top:34px;font-size:11px;opacity:.55;pointer-events:none}
 .admin{position:absolute;left:10px;top:30px;z-index:20;width:290px;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:14px;display:none;flex-direction:column;gap:9px;box-shadow:0 5px 0 var(--ink);max-height:90%;overflow:auto}
 .admin.on{display:flex}
@@ -186,7 +193,6 @@ input.txt:focus{outline:none;border-color:var(--ink)}
       </div>
       <button class="btn" id="admClose">Close</button>
     </div>
-    <div class="credit">Characters: Open Peeps by Pablo Stanley</div>
   </div>
   <div class="pad">
     <h2>FACE THE <span class="r">CROWD.</span></h2>
@@ -1257,7 +1263,7 @@ function startSync(){
 /* ---------- admin ---------- */
 const admEl = document.getElementById('admin');
 function setAdmin(on){
-  admin = on;
+  admin = on; document.body.classList.toggle('is-admin', !!on);
   document.getElementById('admLogin').style.display = on ? 'none' : 'flex';
   document.getElementById('admTools').style.display = on ? 'flex' : 'none';
   if (on && typeof loadStats === 'function') loadStats();
