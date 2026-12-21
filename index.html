@@ -110,8 +110,7 @@ input.txt:focus{outline:none;border-color:var(--ink)}
 .qr canvas{display:block;width:100%;height:auto}
 .qr b{display:block;font-family:Cabin,system-ui,sans-serif;font-weight:700;font-size:clamp(13px,1.2vw,22px);letter-spacing:1px;margin-top:6px}
 .app[data-mode="tv"] .qr{display:block}
-.qr2{left:auto;right:1.4vw;width:clamp(120px,10.5vw,210px);padding:8px}
-.qr2 b{font-size:clamp(11px,1vw,18px)}.qr2 small{font-size:clamp(9px,.85vw,15px)}
+.qr2{left:auto;right:1.4vw}
 .qr small{display:block;font-family:Cabin,system-ui,sans-serif;font-weight:400;font-size:clamp(11px,1vw,18px);margin-top:3px;opacity:.8}
 .qr b{line-height:1.15}
 .follow{display:none;position:absolute;left:0;right:0;bottom:26px;text-align:center;font-size:13px;line-height:1.35;z-index:2}
@@ -1428,6 +1427,18 @@ wallSel.onchange = () => {
   if (sb) loadAll(); showToast(wallDay === 'today' ? 'Wall shows today' : wallDay === 'all' ? 'Wall shows latest from all days' : 'Wall shows ' + dayNice(wallDay));
 };
 admBtn.addEventListener('click', () => { if (admEl.classList.contains('on')) fillWallDays(); });
+
+/* line the VCMD lockup up with the "SP OPEN HOUSE 2027" line: top of the first logo line = top of that text */
+function alignLogo(){
+  const k = document.querySelector('.kicker'), lg = document.querySelector('.logo');
+  if (!k || !lg || getComputedStyle(lg).display === 'none') return;
+  lg.style.top = '0px';
+  const fs = parseFloat(getComputedStyle(k).fontSize), kr = k.getBoundingClientRect();
+  lg.style.top = Math.max(0, kr.top + 0.25 * fs - 2) + 'px';
+}
+window.addEventListener('resize', alignLogo); window.addEventListener('load', alignLogo);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignLogo);
+alignLogo(); setTimeout(alignLogo, 600);
 
 startSync();
 
