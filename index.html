@@ -125,6 +125,7 @@ body .stat{opacity:0}
 body.is-admin .stat{opacity:.55}
 body.is-admin .admbtn{opacity:.35}
 body.is-admin .admbtn:hover{opacity:.9}
+.app[data-mode="phone"] .admbtn,.app[data-mode="phone"] .stat,body.is-admin .app[data-mode="phone"] .admbtn,body.is-admin .app[data-mode="phone"] .stat{opacity:0}
 .stat{position:absolute;left:10px;top:34px;font-size:11px;opacity:.55;pointer-events:none}
 .admin{position:absolute;left:10px;top:30px;z-index:20;width:290px;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:14px;display:none;flex-direction:column;gap:9px;box-shadow:0 5px 0 var(--ink);max-height:90%;overflow:auto}
 .admin.on{display:flex}
@@ -313,7 +314,7 @@ const HEXTRA = {
   'Mohawk': {add: [[[250,20],[332,20],[306,134],[250,134]]]},
   'Mohawk 2': {add: [[[110,39],[132,122],[193,78]], [[206,82],[248,18],[284,14],[284,78],[260,98],[216,88]], [[41,241],[62,235],[66,260],[49,261]], [[94,419],[104,417],[109,440],[102,458],[95,446]],[[44,252],[58,236],[62,262],[44,262]]]},
   'No Hair 3': {add: [[[-18,308],[0,266],[24,243],[52,232],[76,230],[100,234],[120,246],[132,264],[137,288],[141,314],[128,322],[116,318],[110,308],[108,300],[102,294],[84,298],[68,308],[56,320],[48,336],[43,344],[38,354],[25,361],[14,356],[8,349],[0,349],[-6,340],[-6,324],[-10,318]]], cut: [[71,350,33]]},
-  'Medium Bangs 2': {add: [[[38,333],[104,344],[149,411],[171,478],[138,500],[82,489],[38,516],[-20,514],[-38,490],[-38,444],[-27,400],[4,356]]], cut: [[88,355,22]], cutPoly: [[[108,366],[124,366],[124,386],[108,386]], [[72,345],[78,325],[95,312],[112,306],[119,306],[119,388],[106,388],[92,393],[78,383],[70,362]], [[399,203],[414,203],[414,224],[399,224]], [[111,372],[111,389],[125,414],[146,439],[171,460],[186,473],[200,500],[260,500],[260,372]]]},
+  'Medium Bangs 2': {add: [[[38,333],[104,344],[149,411],[171,478],[138,500],[82,489],[38,516],[-20,514],[-38,490],[-38,444],[-27,400],[4,356]], [[108,262],[124,262],[130,284],[129,300],[127,312],[108,312]], [[39,330],[53,329],[64,330],[65,340],[52,341],[44,339],[39,335]]], cut: [[88,355,22]], cutPoly: [[[108,366],[124,366],[124,386],[108,386]], [[110,354],[127,354],[127,368],[110,368]], [[72,345],[78,325],[95,312],[112,306],[119,306],[119,388],[106,388],[92,393],[78,383],[70,362]], [[399,203],[414,203],[414,224],[399,224]], [[111,372],[111,389],[125,414],[146,439],[171,460],[186,473],[200,500],[260,500],[260,372]]]},
   'Bangs': {add: [[[36,314],[52,312],[52,380],[36,378]]], cutPoly: [[[100,326],[150,334],[126,350],[120,382],[100,380]]]},
   'Cornrows 2': {add: [[[156.3, 74.4], [151.5, 79.3], [144.6, 79.3], [139.7, 74.5], [139.7, 67.6], [144.5, 62.7], [151.4, 62.7], [156.3, 67.5]], [[236.6, 70.9], [233.9, 73.6], [230.1, 73.6], [227.4, 70.9], [227.4, 67.1], [230.1, 64.4], [233.9, 64.4], [236.6, 67.1]], [[309.5, 91.3], [306.3, 94.5], [301.7, 94.5], [298.5, 91.3], [298.5, 86.7], [301.7, 83.5], [306.3, 83.5], [309.5, 86.7]], [[200.6, 107.9], [197.9, 110.6], [194.1, 110.6], [191.4, 107.9], [191.4, 104.1], [194.1, 101.4], [197.9, 101.4], [200.6, 104.1]],[[-36,404],[-33,390],[-24,389],[-15,392],[-17,403],[-28,410],[-36,411]]]},
   'Cornrows': {cutPoly: [[[112,352],[212,352],[212,430],[112,430]]]},
@@ -630,15 +631,14 @@ function drawPeep(ctx, o){
   }
   if (s.head === 'Long Afro'){ ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fillRect(-156, 190, 26, 188); ctx.restore(); }   /* thick black stub on the cut edge */
   ctx.restore(); ctx.save();
-  if (s.blush || s.freckles || s.mole){   /* drawn on their own layer, then kept only where the skin shows (never over hair or a hijab) */
+  if (s.blush || s.freckles){   /* drawn on their own layer, then kept only where the skin shows (never over hair or a hijab) */
     const cv = ctx.canvas, T = ctx.getTransform(), tmp = document.createElement('canvas'); tmp.width = cv.width; tmp.height = cv.height;
     const tx = tmp.getContext('2d'); tx.setTransform(T);
-    if (s.blush) [[191,246,11,7],[254,242,7,5.5]].forEach(p => {   /* soft round blush, no hard edge */
+    if (s.blush) [[191,229,11,7],[251,222,7,5.5]].forEach(p => {   /* soft round blush, no hard edge */
       tx.save(); tx.translate(p[0], p[1]); tx.scale(1, p[3] / p[2]);
       const g = tx.createRadialGradient(0, 0, 0, 0, 0, p[2]); g.addColorStop(0, 'rgba(255,90,115,.5)'); g.addColorStop(.6, 'rgba(255,90,115,.28)'); g.addColorStop(1, 'rgba(255,90,115,0)');
       tx.fillStyle = g; tx.beginPath(); tx.arc(0, 0, p[2], 0, 7); tx.fill(); tx.restore(); });
-    if (s.freckles){ tx.fillStyle = 'rgba(120,64,34,.8)'; [[186,244],[192,241],[197,246],[191,249],[250,240],[255,238],[254,244]].forEach(p => { tx.beginPath(); tx.arc(p[0], p[1], 1.5, 0, 7); tx.fill(); }); }
-    if (s.mole){ tx.fillStyle = INK; tx.beginPath(); tx.arc(190, 262, 2.4, 0, 7); tx.fill(); }
+    if (s.freckles){ tx.fillStyle = 'rgba(120,64,34,.8)'; [[183,226],[190,223],[196,228],[189,231],[199,222],[246,220],[252,217],[251,224],[256,221]].forEach(p => { tx.beginPath(); tx.arc(p[0], p[1], 1.5, 0, 7); tx.fill(); }); }
     try {
       const w = cv.width, h = cv.height, src = ctx.getImageData(0, 0, w, h).data, ex = tx.getImageData(0, 0, w, h), d = ex.data;
       const f = parseInt((o.fill || '#e0b48a').replace('#', ''), 16), fr = f >> 16, fg = (f >> 8) & 255, fb = f & 255;
@@ -659,7 +659,7 @@ function renderFace(ctx, o){ ctx.clearRect(0, 0, S, S); drawPeep(ctx, o); for (c
 const pad = document.getElementById('pad'), pctx = pad.getContext('2d');
 const pdpr = Math.min(window.devicePixelRatio || 1, 2);
 pad.width = S * pdpr; pad.height = S * pdpr;
-let sel = {head: 'Short 1', face: 'Smile', acc: '* None', fh: '* None', blush: false, freckles: false, mole: false}, hijC = '#1d1d1b', turC = '#ff2d95', scC = '#ff2d95', hairC = '#1d1d1b', hatC = '#1d1d1b';   /* hat has its own colour choices */
+let sel = {head: 'Short 1', face: 'Smile', acc: '* None', fh: '* None', blush: false, freckles: false}, hijC = '#1d1d1b', turC = '#ff2d95', scC = '#ff2d95', hairC = '#1d1d1b', hatC = '#1d1d1b';   /* hat has its own colour choices */
 let tpl = 'peep', fill = FILLS[1], pen = PENS[0], size = SIZES[1], strokes = [], cur = null;
 function clothC(h){ return h === 'Hijab' ? hijC : h === 'Turban' ? turC : h === 'Headscarf' ? scC : null; }
 function redraw(){
@@ -854,11 +854,13 @@ function wrap(ctx, text, maxW){
 }
 function drawName(o){
   if (!o.s.name) return;
-  const fs = Math.max(13, o.sz * 0.1);
+  const bs = baseSize() || o.sz, fs = Math.max(13, bs * 0.1);   /* one name size for every face (not the face's own random size) */
   wc.font = '700 ' + fs + 'px ' + FONT; wc.textAlign = 'center'; wc.textBaseline = 'middle';
+  let nm = o.s.name; const maxW = bs * 1.9;
+  if (wc.measureText(nm).width > maxW){ while (nm.length > 2 && wc.measureText(nm + '…').width > maxW) nm = nm.slice(0, -1); nm = nm.trim() + '…'; }
   const y = o.y + o.sz * 0.37 + fs * 0.7;
   wc.lineWidth = 5; wc.strokeStyle = 'rgba(250,248,240,.95)'; wc.lineJoin = 'round';
-  wc.strokeText(o.s.name, o.x, y); wc.fillStyle = '#1d1d1b'; wc.fillText(o.s.name, o.x, y);
+  wc.strokeText(nm, o.x, y); wc.fillStyle = '#1d1d1b'; wc.fillText(nm, o.x, y);
 }
 function drawBubble(o, alpha){
   if (!o.s.say || alpha <= 0.01) return;
@@ -1011,7 +1013,7 @@ const SUGS = ['SPOH2027','I am VCMDer','VCMD is 🔥','Go VCMD!','I ❤️ VCMD'
 })();
 function exChips(){
   const el = document.getElementById('exs'); el.innerHTML = '';
-  [['blush','Blusher'],['freckles','Freckles'],['mole','Mole']].forEach(([k, n]) => {
+  [['blush','Blusher'],['freckles','Freckles']].forEach(([k, n]) => {
     const b = document.createElement('button'); b.className = 'hc' + (sel[k] ? ' on' : ''); b.textContent = n; b.style.padding = '6px 12px';
     b.onclick = () => { sel[k] = !sel[k]; exChips(); redraw(); };
     el.appendChild(b);
@@ -1041,7 +1043,7 @@ document.getElementById('surprise').onclick = () => {
   const pick = a => a[Math.floor(Math.random() * a.length)], bad = /Monster|Cyclops|Rage|Very Angry|Angry|Fear/;
   sel = {head: pick(stripNames('head')), face: pick(Object.keys(PEEPS.face).filter(n => !bad.test(n))),
     acc: Math.random() < 0.4 ? pick(Object.keys(PEEPS.acc).filter(n => n[0] !== '*')) : '* None', fh: '* None',
-    blush: Math.random() < 0.3, freckles: Math.random() < 0.25, mole: Math.random() < 0.15};
+    blush: Math.random() < 0.3, freckles: Math.random() < 0.25};
   if (sel.head !== 'Hijab' && Math.random() < 0.3) sel.fh = pick(Object.keys(PEEPS.fh).filter(n => n[0] !== '*'));
   hairC = Math.random() < 0.5 ? INK : pick(HAIRS); hatC = pick(HATS);
   buildPicker(); redraw();
@@ -1186,7 +1188,7 @@ function addRow(d, pop, delay){
   loadImg(d.img, im => { addSprite(im, pop, delay, d.name, d.say, d.id); trimWall(); });
 }
 function removeId(id){ const i = sprites.findIndex(s => s.id === id); if (i >= 0) sprites.splice(i, 1); known.delete(id); }
-const WALL_MAX = 100;                                   /* the wall shows the latest 100 faces of today */
+const WALL_MAX = 120;                                   /* the wall shows the latest 120 faces of today */
 const SG = 8 * 3600e3;                                  /* Singapore time = UTC+8 */
 function dayStartISO(){ const t = new Date(Date.now() + SG); t.setUTCHours(0, 0, 0, 0); return new Date(t.getTime() - SG).toISOString(); }
 let wallDay = 'today';
