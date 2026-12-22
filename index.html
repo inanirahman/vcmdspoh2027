@@ -1203,15 +1203,18 @@ function wallQ(q){
 const dayNice = k => new Date(k + 'T00:00:00Z').toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC'});
 let joinedToday = 0;
 function showCount(n){ joinedToday = n; const c = document.getElementById('cnt'); c.innerHTML = n ? '<b>' + n + '</b> ' + (n === 1 ? 'face' : 'faces') + (wallDay === 'today' ? ' joined today' : wallDay === 'all' ? ' joined so far' : ' joined on ' + dayNice(wallDay)) : ''; c.classList.toggle('on', n > 0); }
-function trimWall(){ while (sprites.length > WALL_MAX){ const o = sprites.shift(); if (o.id) known.delete(o.id); } }
+const PHONE_MAX = 35;                                   /* a phone screen is small: only the latest 35 faces there */
+const wallMax = () => app.dataset.mode === 'phone' ? PHONE_MAX : WALL_MAX;
+function trimWall(){ while (sprites.length > wallMax()){ const o = sprites.shift(); if (o.id) known.delete(o.id); } }
 async function loadAll(){
-  const r = await wallQ(sb.from('faces').select('id,name,say,created_at', {count: 'exact'})).order('created_at', {ascending: false}).limit(WALL_MAX);
+  const r = await wallQ(sb.from('faces').select('id,name,say,created_at', {count: 'exact'})).order('created_at', {ascending: false}).limit(wallMax());
   if (r.error){ setStat('Connection problem'); return; }
   let rows = r.data.slice().reverse();
   if (wallDay === 'today'){                                   /* faces the admin pinned from other days */
     const pr = await sb.from('faces').select('id,name,say,created_at').eq('pinned', true).order('created_at', {ascending: false}).limit(40);
     if (!pr.error && pr.data.length){ const have = new Set(rows.map(d => d.id)); rows = pr.data.filter(d => !have.has(d.id)).reverse().concat(rows); }
   }
+  rows = rows.slice(-wallMax());
   const alive = new Set(rows.map(d => d.id));
   for (let i = sprites.length - 1; i >= 0; i--){ const id = sprites[i].id; if (id && !alive.has(id) && !pending.has(id)){ sprites.splice(i, 1); known.delete(id); } }
   const need = rows.filter(d => !known.has(d.id)), full = {};
